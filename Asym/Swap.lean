@@ -130,8 +130,8 @@ lemma BlueFirst.swap (hq : Col q) {Y c err : ℝ} (h : BlueFirst q Y c err) :
   rw [Q_compl q hq, Q_compl q hq]
   have := h.2.2; linarith
 
-/-- **Lemma S** (stability), as a statement; it is proved on paper by compactness
-    (PROOF_ASYMPTOTIC.md §3) and used here as a hypothesis. -/
+/-- **Lemma S** (stability), as a statement.  It is proved in `Asym.LemmaS3`
+    (`lemmaS_holds`, with `η = ε²/16`; PROOF_ASYMPTOTIC.md §3). -/
 def LemmaS : Prop :=
   ∀ ε > 0, ∃ η > 0, ∀ X > 0, ∀ q : ℝ → ℝ, Col q → E X q ≤ η * X ^ 2 →
     ∃ c, RedFirst q (X / 2) c (ε * X) ∨ BlueFirst q (X / 2) c (ε * X)

@@ -1,9 +1,11 @@
 /-
-  Asym.Main — the asymptotic theorem, assuming Lemma S (PROOF_ASYMPTOTIC.md §8):
+  Asym.Main — the case analysis of the asymptotic theorem (PROOF_ASYMPTOTIC.md §8):
 
-    LemmaS → ∀ τ ∈ (0, 1/10), ∃ a₀, ∀ a ≥ a₀, ∀ colourings, J ≥ (1 − τ)/(8a²).
+    (stability with constant η) → ∀ a ≥ max(16384, 128/τ) with 1/(4a²) ≤ η,
+                                    ∀ colourings, J ≥ (1 − τ)/(8a²).
 
-  Together with J(g*) = a/D ≤ 1/(8a²) this gives lim 8a² J_min(a) = 1.
+  Lemma S itself is proved in `Asym.LemmaS1`–`LemmaS3` (η = ε²/16), and the matching upper
+  bound and the limit lim 8a² J_min(a) = 1 are in `Asym.Upper`.
 -/
 import Asym.Ladder
 
@@ -206,25 +208,24 @@ theorem main_red (hμ : Col μ) (hq : Col q) (hρ : Col ρ) {τ ε : ℝ}
       linarith
 
 set_option maxHeartbeats 4000000 in
-/-- **The asymptotic theorem (lower bound), assuming Lemma S.** -/
-theorem asymptotic_lower (hS : LemmaS) {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1 / 10) :
-    ∃ a₀ : ℝ, ∀ a : ℝ, a₀ ≤ a → ∀ μ q ρ : ℝ → ℝ, Col μ → Col q → Col ρ →
-      (1 - τ) / (8 * a ^ 2) ≤ J a μ q ρ := by
+/-- **The asymptotic lower bound from a stability constant** `η` for `ε = min(τ/400, 1/32768)`:
+    every `a ≥ max(16384, 128/τ)` with `1/(4a²) ≤ η` has `J ≥ (1 − τ)/(8a²)`. -/
+theorem asymptotic_lower_core {τ η : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1 / 10) (hη : 0 < η)
+    (hSη : ∀ X > 0, ∀ q : ℝ → ℝ, Col q → E X q ≤ η * X ^ 2 →
+      ∃ c, RedFirst q (X / 2) c (min (τ / 400) (1 / 32768) * X)
+        ∨ BlueFirst q (X / 2) c (min (τ / 400) (1 / 32768) * X))
+    {a : ℝ} (ha : max 16384 (128 / τ) ≤ a) (hηa : 1 / (4 * a ^ 2) ≤ η)
+    {μ q ρ : ℝ → ℝ} (hμ : Col μ) (hq : Col q) (hρ : Col ρ) :
+    (1 - τ) / (8 * a ^ 2) ≤ J a μ q ρ := by
   set ε := min (τ / 400) (1 / 32768) with hε
   have hε0 : 0 < ε := lt_min (by linarith) (by norm_num)
-  obtain ⟨η, hη, hSη⟩ := hS ε hε0
-  refine ⟨max (max 16384 (128 / τ)) (1 / (4 * η)), fun a ha μ q ρ hμ hq hρ => ?_⟩
-  have ha1 : 16384 ≤ a := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) ha
-  have ha2 : 128 / τ ≤ a := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) ha
-  have ha3 : 1 / (4 * η) ≤ a := le_trans (le_max_right _ _) ha
+  have ha1 : 16384 ≤ a := le_trans (le_max_left _ _) ha
+  have ha2 : 128 / τ ≤ a := le_trans (le_max_right _ _) ha
   have ha0 : 0 < a := by linarith
   rcases le_or_gt (1 / (8 * a ^ 2)) (J a μ q ρ) with hbig | hsmall
   · have : (1 - τ) / (8 * a ^ 2) ≤ 1 / (8 * a ^ 2) := by gcongr; linarith
     linarith
   -- small cost: closeness to thresholds at every scale X ∈ [1, a]
-  have hηa : 1 / (4 * a ^ 2) ≤ η := by
-    rw [div_le_iff₀ (by positivity)] at ha3 ⊢
-    nlinarith
   have hE : ∀ (q₁ μ₁ ρ₁ : ℝ → ℝ), Col μ₁ → Col q₁ → Col ρ₁ → J a μ₁ q₁ ρ₁ < 1 / (8 * a ^ 2) →
       ∀ X, 1 ≤ X → X ≤ a →
         ∃ c, RedFirst q₁ (X / 2) c (ε * X) ∨ BlueFirst q₁ (X / 2) c (ε * X) := by
@@ -260,5 +261,19 @@ theorem asymptotic_lower (hS : LemmaS) {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1
       rw [hqq]; exact hSq
     rw [← J_swap ha0.ne' μ q ρ]
     exact main_red hμ.swap hq.swap hρ.swap hτ0 hτ1 hε0 hετ hε2 ha1 ha2 hSq' hSq'' hRF'
+
+/-- **The asymptotic theorem (lower bound), assuming Lemma S.** -/
+theorem asymptotic_lower (hS : LemmaS) {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1 / 10) :
+    ∃ a₀ : ℝ, ∀ a : ℝ, a₀ ≤ a → ∀ μ q ρ : ℝ → ℝ, Col μ → Col q → Col ρ →
+      (1 - τ) / (8 * a ^ 2) ≤ J a μ q ρ := by
+  obtain ⟨η, hη, hSη⟩ := hS (min (τ / 400) (1 / 32768)) (lt_min (by linarith) (by norm_num))
+  refine ⟨max (max 16384 (128 / τ)) (1 / (4 * η)), fun a ha μ q ρ hμ hq hρ => ?_⟩
+  have ha1 : 16384 ≤ a := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) ha
+  have ha3 : 1 / (4 * η) ≤ a := le_trans (le_max_right _ _) ha
+  have ha0 : 0 < a := by linarith
+  have hηa : 1 / (4 * a ^ 2) ≤ η := by
+    rw [div_le_iff₀ (by positivity)] at ha3 ⊢
+    nlinarith
+  exact asymptotic_lower_core hτ0 hτ1 hη hSη (le_trans (le_max_left _ _) ha) hηa hμ hq hρ
 
 end Asym

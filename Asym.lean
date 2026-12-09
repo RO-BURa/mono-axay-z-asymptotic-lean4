@@ -7,3 +7,7 @@ import Asym.LemmaR
 import Asym.Swap
 import Asym.Ladder
 import Asym.Main
+import Asym.LemmaS1
+import Asym.LemmaS2
+import Asym.LemmaS3
+import Asym.Upper
