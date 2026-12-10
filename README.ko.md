@@ -1,10 +1,10 @@
 [English](README.md) | **한국어**
 
-# ax + ay = z 점근 정리와 a ≥ 32768의 정확한 값 — Lean 4 형식화
+# ax + ay = z 점근 정리와 a ≥ 128의 정확한 값 — Lean 4 형식화
 
 `mono-axay-z-family/asymptotic/PROOF_ASYMPTOTIC.md`의 점근 정리를 Lean 4 + Mathlib으로 옮긴 저장소입니다(영어판 증명은 `mono-axay-z-family/paper/`의 논문).
 
-**결과.** 이산 문제 그대로의 점근 정리가 **가정 없이** 기계 검증됩니다. 상수도 모두 명시돼 있어요. 2026-12-11부터는 **정확한 값**도 검증됩니다(아래 정리 G4): 모든 실수 a ≥ 32768에서 연속 모델의 최솟값이 J_min(a) = a/(8a³ + 4a² − 2a + 1)이고, 모든 정수 a ≥ 32768에서 M_a(n) ≥ n²/(a³(8a³ + 4a² − 2a + 1)) − 4n입니다. 둘째 항과 셋째 항(정리 G, G3)은 그 중간 단계입니다.
+**결과.** 이산 문제 그대로의 점근 정리가 **가정 없이** 기계 검증됩니다. 상수도 모두 명시돼 있어요. 2026-12-11부터는 **정확한 값**도 검증됩니다(아래 정리 G4): 모든 실수 a ≥ 128에서 연속 모델의 최솟값이 J_min(a) = a/(8a³ + 4a² − 2a + 1)이고, 모든 정수 a ≥ 128에서 M_a(n) ≥ n²/(a³(8a³ + 4a² − 2a + 1)) − 4n입니다. 이 증명의 처음 판은 a ≥ 32768이 필요했고, 그 뒤 문턱을 128로 내렸습니다(`Bal17`–`Bal21`). 둘째 항과 셋째 항(정리 G, G3)은 그 중간 단계입니다.
 
 ## 증명된 것
 
@@ -27,25 +27,39 @@ theorem Asym.Mmin_limit {ε : ℝ} (hε : 0 < ε) :
       |8 * (A:ℝ) ^ 6 * Mmin A n / (n:ℝ) ^ 2 - 1| ≤ ε
 ```
 
-**정확한 값 (정리 G4, 새로).** `mono-axay-z-family/asymptotic/`의 `SECOND_ORDER.md` §8입니다. 정리 G3의 증명을 세 곳 다듬습니다. 균형점 c 위의 빨강은 비배수라 밀도가 1 − 1/a 이하이고, [c, 2c]와 [2c, 1]의 빨강 배수는 빨강 합의 항 W₀가 따로 갚으며, g*의 빨강 꼬리가 만드는 바깥 빨강 쌍은 삼각형 Fubini로 정확히 셉니다. 그러면 하한 c²/((a+1)(2a−1)) + a(1 − 2c)²/(2a+1)의 최솟값이 정확히 a/D이고, 그 최솟값은 g*의 균형점에서 나옵니다. 나머지 경우는 8a²J ≥ 1입니다. g*가 a/D를 줍니다.
+**정확한 값 (정리 G4).** `mono-axay-z-family/asymptotic/`의 `SECOND_ORDER.md` §8입니다. 정리 G3의 증명을 세 곳 다듬습니다. 균형점 c 위의 빨강은 비배수라 밀도가 1 − 1/a 이하이고, [c, 2c]와 [2c, 1]의 빨강 배수는 빨강 합의 항 W₀가 따로 갚으며, g*의 빨강 꼬리가 만드는 바깥 빨강 쌍은 삼각형 Fubini로 정확히 셉니다. 그러면 하한 c²/((a+1)(2a−1)) + a(1 − 2c)²/(2a+1)의 최솟값이 정확히 a/D이고, 그 최솟값은 g*의 균형점에서 나옵니다. 나머지 경우는 8a²J ≥ 1입니다. g*가 a/D를 줍니다.
 
 ```lean
 /-- D(a) = 8a³ + 4a² − 2a + 1 -/
 def Asym.Dst (a : ℝ) : ℝ := 8 * a ^ 3 + 4 * a ^ 2 - 2 * a + 1
 
-/-- 정리 G4: 모든 실수 a ≥ 32768과 모든 색칠에서 J ≥ a/D(a) -/
-theorem Asym.J_exact (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 32768 ≤ a) :
+/-- 정리 G4: 모든 실수 a ≥ 128과 모든 색칠에서 J ≥ a/D(a) -/
+theorem Asym.J_exact_128 (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 128 ≤ a) :
     a / Dst a ≤ J a μ q ρ
 
 /-- 연속 모델 최솟값의 정확한 값 -/
-theorem Asym.Jmin_exact {a : ℝ} (ha : 32768 ≤ a) : Jmin a = a / Dst a
+theorem Asym.Jmin_exact_128 {a : ℝ} (ha : 128 ≤ a) : Jmin a = a / Dst a
 
-/-- 이산판: 정수 A ≥ 32768과 모든 n -/
-theorem Asym.Mmin_lower_exact {A : ℕ} (hA : 32768 ≤ A) (n : ℕ) :
+/-- 이산판: 정수 A ≥ 128과 모든 n -/
+theorem Asym.Mmin_lower_exact_128 {A : ℕ} (hA : 128 ≤ A) (n : ℕ) :
     (n:ℝ) ^ 2 / ((A:ℝ) ^ 3 * Dst A) - 4 * n ≤ Mmin A n
 ```
 
-상한은 `J_star_opt`입니다. 배수는 [0, 4a³/D) ∪ [a(1 − 1/D), a]에서(`muT`), 배수가 아닌 수는 [0, (4a³ + 2a²)/D)에서 빨강, 큰 합은 빨강으로 칠하면 J ≤ a/D입니다(a ≥ 2). 본 저장소의 기호 계산 상한과 합치면 모든 정수 a ≥ 32768에서 M_a(n) = n²/(a³D(a)) + O(n)입니다.
+처음 판 `J_exact`, `Jmin_exact`, `Mmin_lower_exact`(Bal15–Bal16)는 가정이 32768 ≤ a입니다. a의 크기는 색칠의 문턱과 균형점의 위치를 잡는 단계에만 쓰입니다. `Bal17`–`Bal21`이 그 단계를 a ≥ 128에서 다시 합니다(`SECOND_ORDER.md` §8.8).
+
+```lean
+/-- 보조정리 R₂(창을 자유롭게): [α/a, β/a]에서 RR ≥ θω이고 [2α, 2β]에서 RR ≥ (β − α)/a²이면
+    J ≥ min(θα(β − α − s), s²)/a²   (0 < α ≤ β ≤ 2α, 2β ≤ a) -/
+theorem Asym.lemmaR2 (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 1 ≤ a) {α β θ s : ℝ}
+    (hα : 0 < α) (hαβ : α ≤ β) (hβ2 : β ≤ 2 * α) (hβa : 2 * β ≤ a) (hθ : 0 ≤ θ) (hs : 0 ≤ s)
+    (hR1 : ∀ ω ∈ Icc (α / a) (β / a), θ * ω ≤ RR (rd a μ q) ω)
+    (hR2 : ∀ ω ∈ Icc (2 * α) (2 * β), (β - α) / a ^ 2 ≤ RR (rd a μ q) ω) :
+    min (θ * α * (β - α - s)) (s ^ 2) / a ^ 2 ≤ J a μ q ρ
+```
+
+보조정리 H₂(`lemmaH2`)는 보조정리 H의 가정 4e ≤ m을 2e ≤ b로 약하게 하고, 보조정리 F₂(`far_red_small2`)는 먼 빨강 보조정리를 a ≥ 108에서 쓰며, `prop_G3_crude`는 조건 1/2 − c ≤ c/12가 없는 명제 G″입니다. 이것으로 `G_core6`은 b ≥ 12, b < 7/a, 7/a ≤ b ≤ 1/2 − 10/a, 주 경우로 나눕니다. 정리 G, G3도 a ≥ 128에서 따라 나옵니다(`J_second_order_128`, `J_third_order_128`, `Mmin_lower_second_128`, `Mmin_lower_third_128`).
+
+상한은 `J_star_opt`입니다. 배수는 [0, 4a³/D) ∪ [a(1 − 1/D), a]에서(`muT`), 배수가 아닌 수는 [0, (4a³ + 2a²)/D)에서 빨강, 큰 합은 빨강으로 칠하면 J ≤ a/D입니다(a ≥ 2). 본 저장소의 기호 계산 상한과 합치면 모든 정수 a ≥ 128에서 M_a(n) = n²/(a³D(a)) + O(n)입니다.
 
 **셋째 항 (정리 G3).** `mono-axay-z-family/asymptotic/`의 `SECOND_ORDER.md` §7입니다. 균형점에서는 c 위의 빨강 질량이 c 아래의 파랑 질량과 같습니다. 그래서 둘째 항에 필요한 c 아래의 파랑 배수가 c 위로 빨강을 밀어내고, 그 일차 비용이 셋째 항입니다. 맞는 상한은 두 문턱을 가진 색칠(배수는 [0, A), 배수가 아닌 수는 [0, B)에서 빨강, 큰 합은 빨강)에서 옵니다.
 
@@ -93,7 +107,7 @@ theorem Asym.Mmin_lower_second {A : ℕ} (hA : 32768 ≤ A) (n : ℕ) :
     (1 - 1 / (2 * (A:ℝ)) - 1 / (A:ℝ) ^ 3) * (n:ℝ) ^ 2 / (8 * (A:ℝ) ^ 6) - 4 * n ≤ Mmin A n
 ```
 
-위의 `Mmin_bounds`(상한 n²/(8a⁶))와 합치면 이산 문제의 둘째 항 하한이 됩니다. a ≥ 32768에서는 `Mmin_bounds`의 하한 1 − 800/a를 대신합니다.
+위의 `Mmin_bounds`(상한 n²/(8a⁶))와 합치면 이산 문제의 둘째 항 하한이 됩니다. a ≥ 32768에서는 `Mmin_bounds`의 하한 1 − 800/a를 대신합니다. a ≥ 128판(`J_second_order_128`, `Mmin_lower_second_128`, 셋째 항은 `J_third_order_128`, `Mmin_lower_third_128`)은 정리 G4에서 따라 나옵니다.
 
 **문턱 부류의 둘째 항 (이전 결과).** 배수가 아닌 수가 한 문턱으로 칠해진 색칠에서는 추측식의 둘째 항 −1/(2a)까지 검증됩니다(`mono-axay-z-family/asymptotic/SECOND_ORDER.md`의 명제 T, 논문 명제 9.2. 맞는 상한은 논문 명제 9.1).
 
@@ -189,8 +203,15 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `bal_core5`, `prop_G5_ge`, `prop_G5_lt` | §8.3 | 명제 G‴(경우 A): J ≥ c²/((a+1)(2a−1)) (c < ½이면 + a(1 − 2c)²/(2a+1)) |
 | `bal_coreB`, `prop_GB_ge`, `prop_GB_lt` | §8.4 | 경우 B(β > c/(5a)): 둘째 항의 맞바꿈과 β² 전체 |
 | `final_arith5`, `caseA_ge_arith`, `caseB_ge_arith`, `caseB_lt_arith`, `caseC_arith`, `Dst_le` | §8.3–8.4 | 정확한 최솟값 a/D, 경우 B와 C에서 8a²J ≥ 1 |
-| `G_core5`, `J_exact`, `disc_lower_exact`, `Mmin_lower_exact` | §8.5 | 정리 G4와 그 이산판 |
+| `G_core5`, `J_exact`, `disc_lower_exact`, `Mmin_lower_exact` | §8.5 | 정리 G4와 그 이산판(a ≥ 32768) |
 | `muT`, `RRT_tail`, `J_star`, `J_star_opt`, `Jmin_upper_exact`, `Jmin_exact`, `Jmin_exact'` | §8.6 | g*가 a/D를 줌, J_min = a/D |
+| `lemmaR2` | §8.8 | 보조정리 R₂: 창 (α, β)의 크기가 자유로운 보조정리 R. J ≥ min(θα(β − α − s), s²)/a² |
+| `lemmaH2` | §8.8 | 보조정리 H₂: 4e ≤ m 대신 2e ≤ b인 보조정리 H. J ≥ min(m² − 2me, 2e·Y_max) |
+| `far_red_small2` | §8.8 | 보조정리 F₂: a ≥ 108의 먼 빨강 보조정리(창 [a/2 + 1, a − 4]) |
+| `prop_G3_crude`, `crude_arith` | §8.8 | 반쪽 빨강 결손이 클 때(δ > c/12)의 명제 G″. 손실은 (4/a)(2δ − δ/a) 이하 |
+| `caseB_lt_arith2`, `caseC_arith2` | §8.8 | a ≥ 128의 경우 B, C 산수 |
+| `G_core6`, `J_exact_128`, `disc_lower_exact_128`, `Mmin_lower_exact_128`, `Jmin_exact_128` | §8.8 | a ≥ 128의 정리 G4 |
+| `third_le_exact`, `J_third_order_128`, `J_second_order_128`, `Mmin_lower_third_128`, `Mmin_lower_second_128` | §8.8 | 정리 G4에서 따라 나오는 a ≥ 128의 정리 G, G3 |
 
 ## 문서와 다른 점
 
@@ -238,6 +259,11 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `Asym/Bal14.lean` | 정리 G4 (3): `prop_G5_ge`, `prop_G5_lt`, 경우 B(`bal_coreB`, `prop_GB_ge`, `prop_GB_lt`), 산수(`final_arith5`, 경우 B와 C) |
 | `Asym/Bal15.lean` | 정리 G4 (4): `G_core5`, `J_exact`, `disc_lower_exact`, `Mmin_lower_exact` |
 | `Asym/Bal16.lean` | 정리 G4 (5): g*(`muT`, `RRT_tail`, `J_star`, `J_star_opt`), `Jmin_upper_exact`, `Jmin_exact` |
+| `Asym/Bal17.lean` | a ≥ 128의 정리 G4 (1): 보조정리 R₂ `lemmaR2` |
+| `Asym/Bal18.lean` | a ≥ 128의 정리 G4 (2): 보조정리 H₂ `lemmaH2` |
+| `Asym/Bal19.lean` | a ≥ 128의 정리 G4 (3): `far_red_small2`, `caseB_lt_arith2`, `caseC_arith2`, `prop_G3_crude`, `crude_arith` |
+| `Asym/Bal20.lean` | a ≥ 128의 정리 G4 (4): `G_core6`, `J_exact_128` |
+| `Asym/Bal21.lean` | a ≥ 128의 정리 G4 (5): `Jmin_exact_128`, `disc_lower_exact_128`, `Mmin_lower_exact_128`, a ≥ 128의 정리 G, G3 |
 | `Asym/Check.lean` | `#print axioms` |
 
 ## 빌드
@@ -249,7 +275,7 @@ lake env lean Asym/Check.lean
 ```
 
 - Lean `v4.37.0-rc2`와 Mathlib `f5b7d335`를 씁니다(`lean-toolchain`, `lakefile.toml`, `lake-manifest.json`).
-- 캐시된 Mathlib 위에서 전체 컴파일은 약 9분입니다(40개 파일, 약 11600줄).
+- 캐시된 Mathlib 위에서 전체 컴파일은 약 10분입니다(45개 파일, 약 13100줄).
 - 버전을 바꾸면 deprecated 경고(`if_pos`, `push_neg` 등)가 오류로 바뀔 수 있으니 버전을 고정해서 쓰세요.
 
 **AI 사용.** 이 형식화는 AI 어시스턴트의 도움을 크게 받아 만들었습니다.

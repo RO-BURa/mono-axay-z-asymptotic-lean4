@@ -1,6 +1,6 @@
 import Asym.DiscMain
 import Asym.Thr6
-import Asym.Bal16
+import Asym.Bal21
 -- continuum pieces (Lemmas C, H, R, ladder, main case analysis)
 #print axioms Asym.lemmaC
 #print axioms Asym.lemmaH
@@ -126,3 +126,30 @@ import Asym.Bal16
 #check @Asym.Jmin_exact
 #check @Asym.Jmin_exact'
 #check @Asym.Mmin_lower_exact
+-- Theorem G4 for a ≥ 128 (Lemma R′, Lemma H′, Lemma F′, the crude bound; re-tuned localisation)
+#print axioms Asym.lemmaR2
+#print axioms Asym.lemmaH2
+#print axioms Asym.far_red_small2
+#print axioms Asym.caseB_lt_arith2
+#print axioms Asym.caseC_arith2
+#print axioms Asym.prop_G3_crude
+#print axioms Asym.crude_arith
+#print axioms Asym.G_core6
+#print axioms Asym.J_exact_128
+#print axioms Asym.Jmin_exact_128
+#print axioms Asym.Jmin_exact_128'
+#print axioms Asym.disc_lower_exact_128
+#print axioms Asym.Mmin_lower_exact_128
+#print axioms Asym.third_le_exact
+#print axioms Asym.J_third_order_128
+#print axioms Asym.J_second_order_128
+#print axioms Asym.Mmin_lower_third_128
+#print axioms Asym.Mmin_lower_second_128
+#check @Asym.lemmaR2
+#check @Asym.lemmaH2
+#check @Asym.J_exact_128
+#check @Asym.Jmin_exact_128
+#check @Asym.Jmin_exact_128'
+#check @Asym.Mmin_lower_exact_128
+#check @Asym.J_third_order_128
+#check @Asym.J_second_order_128
