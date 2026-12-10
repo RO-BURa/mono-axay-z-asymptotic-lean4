@@ -1,6 +1,6 @@
 import Asym.DiscMain
 import Asym.Thr6
-import Asym.Bal11
+import Asym.Bal16
 -- continuum pieces (Lemmas C, H, R, ladder, main case analysis)
 #print axioms Asym.lemmaC
 #print axioms Asym.lemmaH
@@ -95,3 +95,34 @@ import Asym.Bal11
 #check @Asym.Jmin_third_bounds
 #check @Asym.Jmin_third_order
 #check @Asym.Mmin_lower_third
+-- Theorem G4: the exact value J_min(a) = a/(8a³ + 4a² − 2a + 1) (a ≥ 32768)
+#print axioms Asym.W0_seg
+#print axioms Asym.red_above5
+#print axioms Asym.phi5_excess
+#print axioms Asym.Kt_swap
+#print axioms Asym.ext_tri
+#print axioms Asym.int_min_H
+#print axioms Asym.H5_bound
+#print axioms Asym.bal_core5
+#print axioms Asym.prop_G5_ge
+#print axioms Asym.prop_G5_lt
+#print axioms Asym.bal_coreB
+#print axioms Asym.prop_GB_ge
+#print axioms Asym.prop_GB_lt
+#print axioms Asym.final_arith5
+#print axioms Asym.caseB_lt_arith
+#print axioms Asym.caseC_arith
+#print axioms Asym.G_core5
+#print axioms Asym.J_exact
+#print axioms Asym.disc_lower_exact
+#print axioms Asym.Mmin_lower_exact
+#print axioms Asym.J_star
+#print axioms Asym.J_star_opt
+#print axioms Asym.Jmin_upper_exact
+#print axioms Asym.Jmin_exact
+#print axioms Asym.Jmin_exact'
+#print Asym.Dst
+#check @Asym.J_exact
+#check @Asym.Jmin_exact
+#check @Asym.Jmin_exact'
+#check @Asym.Mmin_lower_exact

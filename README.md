@@ -1,10 +1,10 @@
 **English** | [한국어](README.ko.md)
 
-# Asymptotic theorem for ax + ay = z — Lean 4 formalisation (complete)
+# ax + ay = z: asymptotic theorem and exact value for a ≥ 32768 — Lean 4 formalisation
 
 This repository formalises in Lean 4 + Mathlib the asymptotic theorem of `mono-axay-z-family/asymptotic/PROOF_ASYMPTOTIC.md` (the English version of the proof is the paper in `mono-axay-z-family/paper/`).
 
-**Result.** The asymptotic theorem for the discrete problem itself is machine-checked **with no assumptions**, and all constants are explicit. Since 2026-12-10 the second- and third-order terms are verified as well, for **all** colourings (Theorems G and G3 below): M_a(n) ≥ (1 − 1/(2a) + 1/(2a²) − 2/a³)·n²/(8a⁶) − 4n for every integer a ≥ 32768, and 8a²·J_min(a) = 1 − 1/(2a) + 1/(2a²) + O(1/a³) in the continuum model.
+**Result.** The asymptotic theorem for the discrete problem itself is machine-checked **with no assumptions**, and all constants are explicit. Since 2026-12-11 the **exact value** is verified as well (Theorem G4 below): for every real a ≥ 32768 the continuum minimum is J_min(a) = a/(8a³ + 4a² − 2a + 1), and M_a(n) ≥ n²/(a³(8a³ + 4a² − 2a + 1)) − 4n for every integer a ≥ 32768. The second- and third-order terms (Theorems G and G3) are intermediate steps.
 
 ## What is proved
 
@@ -27,7 +27,27 @@ theorem Asym.Mmin_limit {ε : ℝ} (hε : 0 < ε) :
       |8 * (A:ℝ) ^ 6 * Mmin A n / (n:ℝ) ^ 2 - 1| ≤ ε
 ```
 
-**Third-order term (Theorem G3, new).** This is `SECOND_ORDER.md` §7 of `mono-axay-z-family/asymptotic/`. At a balanced point the red mass above c equals the blue mass below c; the blue multiples needed for the second-order term therefore force red mass above c, and its linear cost is the third-order term. The matching upper bound comes from a colouring with two thresholds (multiples red on [0, A), non-multiples red on [0, B), large sums red).
+**Exact value (Theorem G4, new).** This is `SECOND_ORDER.md` §8 of `mono-axay-z-family/asymptotic/`. Three places of the proof of Theorem G3 are sharpened: the red above the balanced point c consists of non-multiples, whose density is at most 1 − 1/a; the red multiples in [c, 2c] and [2c, 1] are paid separately by the red-sum term W₀; and the outer red pairs created by the red tail of g* are counted exactly by a triangle Fubini argument. The resulting lower bound c²/((a+1)(2a−1)) + a(1 − 2c)²/(2a+1) has minimum exactly a/D, attained at the balanced point of g*; in the remaining cases 8a²J ≥ 1. The colouring g* attains a/D.
+
+```lean
+/-- D(a) = 8a³ + 4a² − 2a + 1 -/
+def Asym.Dst (a : ℝ) : ℝ := 8 * a ^ 3 + 4 * a ^ 2 - 2 * a + 1
+
+/-- Theorem G4: every real a ≥ 32768 and every colouring: J ≥ a/D(a) -/
+theorem Asym.J_exact (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 32768 ≤ a) :
+    a / Dst a ≤ J a μ q ρ
+
+/-- the exact value of the continuum minimum -/
+theorem Asym.Jmin_exact {a : ℝ} (ha : 32768 ≤ a) : Jmin a = a / Dst a
+
+/-- discrete form: integers A ≥ 32768 and all n -/
+theorem Asym.Mmin_lower_exact {A : ℕ} (hA : 32768 ≤ A) (n : ℕ) :
+    (n:ℝ) ^ 2 / ((A:ℝ) ^ 3 * Dst A) - 4 * n ≤ Mmin A n
+```
+
+The upper bound is `J_star_opt`: multiples red on [0, 4a³/D) ∪ [a(1 − 1/D), a] (`muT`), non-multiples red on [0, (4a³ + 2a²)/D), large sums red; then J ≤ a/D (a ≥ 2). Together with the symbolic upper bound of the main repository this gives M_a(n) = n²/(a³D(a)) + O(n) for every integer a ≥ 32768.
+
+**Third-order term (Theorem G3).** This is `SECOND_ORDER.md` §7 of `mono-axay-z-family/asymptotic/`. At a balanced point the red mass above c equals the blue mass below c; the blue multiples needed for the second-order term therefore force red mass above c, and its linear cost is the third-order term. The matching upper bound comes from a colouring with two thresholds (multiples red on [0, A), non-multiples red on [0, B), large sums red).
 
 ```lean
 /-- Theorem G3: every real a ≥ 32768 and every colouring: 8a²J ≥ 1 − 1/(2a) + 1/(2a²) − 2/a³ -/
@@ -163,11 +183,21 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `final_arith3`, `half_arith3`, `G_core3`, `J_third_order` | §7.4 | Theorem G3 |
 | `J_two`, `J_two_opt`, `Jmin_upper_third` | §7.5 | The two-threshold colouring: 8a²J ≤ 4a²/(4a² + 2a − 1) |
 | `Jmin_third_bounds`, `Jmin_third_order`, `disc_lower_third`, `Mmin_lower_third` | Theorem G3, corollaries | Both bounds, the limit 1/2 of the third-order term, the discrete bound |
+| `W0_seg` | SECOND_ORDER.md §8.2 (W) | W₀ on a segment [s, t] pays (s − 2β(t)) per unit of red multiples in [as, at] |
+| `red_above5` | §8.2 (R′) | Red above a balanced point with density ≤ 1 − 1/a: pays E₃ and kβ², k = a/(a − 1) |
+| `int_min_phi5`, `phi5_excess` | §8.2 (P′) | Φ₀ + N(c)²/(a(a − 1)) ≥ c²/((a+1)(2a−1)) + excess |
+| `Kt`, `Kt_swap`, `ext_tri` | §8.2 (H′) | Triangle Fubini: Ext ≥ (2/a)∫_L^a μ(p)Q(a − p) dp |
+| `int_min_H`, `H5_bound` | §8.2 (H′) | Half-red deficit with the exact slopes 1 and 2a: a(1 − 2c)²/(2a+1) minus defect terms |
+| `bal_core5`, `prop_G5_ge`, `prop_G5_lt` | §8.3 | Proposition G‴ (case A): J ≥ c²/((a+1)(2a−1)) (+ a(1 − 2c)²/(2a+1) if c < ½) |
+| `bal_coreB`, `prop_GB_ge`, `prop_GB_lt` | §8.4 | Case B (β > c/(5a)): the second-order trade-off plus the full β² |
+| `final_arith5`, `caseA_ge_arith`, `caseB_ge_arith`, `caseB_lt_arith`, `caseC_arith`, `Dst_le` | §8.3–8.4 | The exact minimum a/D; 8a²J ≥ 1 in cases B and C |
+| `G_core5`, `J_exact`, `disc_lower_exact`, `Mmin_lower_exact` | §8.5 | Theorem G4 and its discrete form |
+| `muT`, `RRT_tail`, `J_star`, `J_star_opt`, `Jmin_upper_exact`, `Jmin_exact`, `Jmin_exact'` | §8.6 | The colouring g* attains a/D; J_min = a/D |
 
 ## Differences from the document
 
 - **The "no excursion" case of Lemma H.** Instead of the bathtub principle, the bonus is taken to be 2e. The bound weakens to J ≥ min(m²/2, 2e·Y_max), which suffices for the main proof since e ≥ 1/a.
-- **Upper bound.** Instead of the document's g* (J = a/D), the simpler "half red" colouring (J = 1/(8a²)) is used; it suffices for the limit.
+- **Upper bound.** For the leading-order theorem the simpler "half red" colouring (J = 1/(8a²)) is used; it suffices for the limit. The document's g* (J = a/D) is `J_star_opt` (Bal16), used for J_min = a/D.
 - **a in the continuum model.** The continuum theorems treat a as a real number; the discrete theorem applies them to integers a.
 - **Main case of Proposition T.** Instead of the document's "two excess terms (bathtub principle)", a single inequality that holds pointwise for the density of the multiples is integrated (λ trick, λ = c(m − m*)). The constant in the conclusion (1.001) is the same. The far cases are handled by the Lean versions of Lemmas H and R.
 
@@ -205,6 +235,11 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `Asym/Bal9.lean` | Theorem G3 (2): Proposition G″ (`bal_core3`, `prop_G3_ge`, `prop_G3_lt`), `final_arith3` |
 | `Asym/Bal10.lean` | Theorem G3 (3): `G_core3`, `J_third_order`, `disc_lower_third`, `Mmin_lower_third` |
 | `Asym/Bal11.lean` | Theorem G3 (4): the two-threshold colouring `J_two`, `J_two_opt`, `Jmin_upper_third`, `Jmin_third_bounds`, `Jmin_third_order` |
+| `Asym/Bal12.lean` | Theorem G4 (1): `W0_seg`, `red_above5`, `phi5_excess`, the triangle kernel `Kt` and `ext_tri`, `int_min_H`, `H5_bound` |
+| `Asym/Bal13.lean` | Theorem G4 (2): `Dst`, the core of Proposition G‴ `bal_core5` |
+| `Asym/Bal14.lean` | Theorem G4 (3): `prop_G5_ge`, `prop_G5_lt`, case B (`bal_coreB`, `prop_GB_ge`, `prop_GB_lt`), the arithmetic (`final_arith5`, cases B and C) |
+| `Asym/Bal15.lean` | Theorem G4 (4): `G_core5`, `J_exact`, `disc_lower_exact`, `Mmin_lower_exact` |
+| `Asym/Bal16.lean` | Theorem G4 (5): g* (`muT`, `RRT_tail`, `J_star`, `J_star_opt`), `Jmin_upper_exact`, `Jmin_exact` |
 | `Asym/Check.lean` | `#print axioms` |
 
 ## Build
@@ -216,7 +251,7 @@ lake env lean Asym/Check.lean
 ```
 
 - Uses Lean `v4.37.0-rc2` and Mathlib `f5b7d335` (`lean-toolchain`, `lakefile.toml`, `lake-manifest.json`).
-- A full compile on top of a cached Mathlib takes about 7 minutes (35 files, about 9400 lines).
+- A full compile on top of a cached Mathlib takes about 9 minutes (40 files, about 11600 lines).
 - Other versions may turn deprecation warnings (`if_pos`, `push_neg`, etc.) into errors, so keep the versions pinned.
 
 **AI assistance.** This formalisation was developed with substantial help from an AI assistant.
