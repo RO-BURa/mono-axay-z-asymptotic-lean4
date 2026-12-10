@@ -1,6 +1,6 @@
 import Asym.DiscMain
 import Asym.Thr6
-import Asym.Bal7
+import Asym.Bal11
 -- continuum pieces (Lemmas C, H, R, ladder, main case analysis)
 #print axioms Asym.lemmaC
 #print axioms Asym.lemmaH
@@ -74,3 +74,24 @@ import Asym.Bal7
 #check @Asym.Jmin_second_bounds
 #check @Asym.Jmin_second_order
 #check @Asym.Mmin_lower_second
+-- Theorem G3: the third-order term (red mass above the balanced point; two-threshold colouring)
+#print axioms Asym.bathtub_sq
+#print axioms Asym.red_above
+#print axioms Asym.phi3_excess
+#print axioms Asym.bal_core3
+#print axioms Asym.prop_G3_ge
+#print axioms Asym.prop_G3_lt
+#print axioms Asym.final_arith3
+#print axioms Asym.G_core3
+#print axioms Asym.J_third_order
+#print axioms Asym.disc_lower_third
+#print axioms Asym.Mmin_lower_third
+#print axioms Asym.J_two
+#print axioms Asym.J_two_opt
+#print axioms Asym.Jmin_upper_third
+#print axioms Asym.Jmin_third_bounds
+#print axioms Asym.Jmin_third_order
+#check @Asym.J_third_order
+#check @Asym.Jmin_third_bounds
+#check @Asym.Jmin_third_order
+#check @Asym.Mmin_lower_third

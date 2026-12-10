@@ -4,7 +4,7 @@
 
 This repository formalises in Lean 4 + Mathlib the asymptotic theorem of `mono-axay-z-family/asymptotic/PROOF_ASYMPTOTIC.md` (the English version of the proof is the paper in `mono-axay-z-family/paper/`).
 
-**Result.** The asymptotic theorem for the discrete problem itself is machine-checked **with no assumptions**, and all constants are explicit. Since 2026-12-10 the second-order term is verified as well, for **all** colourings (Theorem G below): M_a(n) ≥ (1 − 1/(2a) − 1/a³)·n²/(8a⁶) − 4n for every integer a ≥ 32768.
+**Result.** The asymptotic theorem for the discrete problem itself is machine-checked **with no assumptions**, and all constants are explicit. Since 2026-12-10 the second- and third-order terms are verified as well, for **all** colourings (Theorems G and G3 below): M_a(n) ≥ (1 − 1/(2a) + 1/(2a²) − 2/a³)·n²/(8a⁶) − 4n for every integer a ≥ 32768, and 8a²·J_min(a) = 1 − 1/(2a) + 1/(2a²) + O(1/a³) in the continuum model.
 
 ## What is proved
 
@@ -27,7 +27,32 @@ theorem Asym.Mmin_limit {ε : ℝ} (hε : 0 < ε) :
       |8 * (A:ℝ) ^ 6 * Mmin A n / (n:ℝ) ^ 2 - 1| ≤ ε
 ```
 
-**Second-order term for all colourings (Theorem G, new).** This is `SECOND_ORDER.md` §6 of `mono-axay-z-family/asymptotic/`. The proof measures the threshold at a *balanced point* c (Q(2c) = c). At that point the half-square computation of Lemma S charges every defect exactly its linear cost, so no ladder and no reduction to threshold colourings is needed.
+**Third-order term (Theorem G3, new).** This is `SECOND_ORDER.md` §7 of `mono-axay-z-family/asymptotic/`. At a balanced point the red mass above c equals the blue mass below c; the blue multiples needed for the second-order term therefore force red mass above c, and its linear cost is the third-order term. The matching upper bound comes from a colouring with two thresholds (multiples red on [0, A), non-multiples red on [0, B), large sums red).
+
+```lean
+/-- Theorem G3: every real a ≥ 32768 and every colouring: 8a²J ≥ 1 − 1/(2a) + 1/(2a²) − 2/a³ -/
+theorem Asym.J_third_order (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 32768 ≤ a) :
+    1 - 1 / (2 * a) + 1 / (2 * a ^ 2) - 2 / a ^ 3 ≤ 8 * a ^ 2 * J a μ q ρ
+
+/-- both bounds:  1 − 1/(2a) + 1/(2a²) − 2/a³ ≤ 8a²·J_min ≤ 4a²/(4a² + 2a − 1) -/
+theorem Asym.Jmin_third_bounds {a : ℝ} (ha : 32768 ≤ a) :
+    1 - 1 / (2 * a) + 1 / (2 * a ^ 2) - 2 / a ^ 3 ≤ 8 * a ^ 2 * Jmin a
+      ∧ 8 * a ^ 2 * Jmin a ≤ 4 * a ^ 2 / (4 * a ^ 2 + 2 * a - 1)
+
+/-- the third-order term:  a²·(8a²·J_min(a) − 1 + 1/(2a)) → 1/2 -/
+theorem Asym.Jmin_third_order :
+    Filter.Tendsto (fun a => a ^ 2 * (8 * a ^ 2 * Jmin a - (1 - 1 / (2 * a)))) Filter.atTop
+      (nhds (1 / 2))
+
+/-- discrete form: integers A ≥ 32768 and all n -/
+theorem Asym.Mmin_lower_third {A : ℕ} (hA : 32768 ≤ A) (n : ℕ) :
+    (1 - 1 / (2 * (A:ℝ)) + 1 / (2 * (A:ℝ) ^ 2) - 2 / (A:ℝ) ^ 3) * (n:ℝ) ^ 2 / (8 * (A:ℝ) ^ 6) - 4 * n
+      ≤ Mmin A n
+```
+
+The upper bound is `J_two_opt`: with D′ = 4a² + 2a − 1, A = 2a²/D′ and B = (2a² + a)/D′, the colouring `lowInd A`, `lowInd B`, `fun _ => 1` has 8a²J ≤ 4a²/D′. The conjectured g* is better only at the next order.
+
+**Second-order term for all colourings (Theorem G).** This is `SECOND_ORDER.md` §6 of `mono-axay-z-family/asymptotic/`. The proof measures the threshold at a *balanced point* c (Q(2c) = c). At that point the half-square computation of Lemma S charges every defect exactly its linear cost, so no ladder and no reduction to threshold colourings is needed.
 
 ```lean
 /-- Theorem G: every real a ≥ 32768 and every colouring: 8a²J ≥ 1 − 1/(2a) − 1/a³ -/
@@ -132,6 +157,12 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `G_core`, `J_second_order` | §6.3 | Theorem G: Lemma S once at scale a, Lemmas R and H for far thresholds, the balanced point by the intermediate value theorem |
 | `final_arith` | §6.3 step 5 | min over δ of (2a/(2a+1))(1 − 2δ)² + 16a²h′δ² ≥ 1 − 1/(2a) − 1/a³ |
 | `Jmin_second_bounds`, `Jmin_second_order`, `disc_lower_second`, `Mmin_lower_second` | Theorem G, corollaries | Both bounds for J_min, the limit 1/2, the discrete second-order bound |
+| `bathtub_sq`, `red_above` | SECOND_ORDER.md §7.2 (R) | Red mass above a balanced point: its linear cost pays E₃ and β², β = blue mass below c |
+| `int_min_phi3`, `phi3_excess` | §7.2 (P) | The multiples' trade-off with the forced red mass: Φ₀ + (N(c)/a)² ≥ c²(a+1)/(a²(2a+3)) + excess |
+| `bal_core3`, `prop_G3_ge`, `prop_G3_lt` | §7.3 | Proposition G″: J ≥ c²(a+1)/(a²(2a+3)) (+ the half-red deficit if c < ½) |
+| `final_arith3`, `half_arith3`, `G_core3`, `J_third_order` | §7.4 | Theorem G3 |
+| `J_two`, `J_two_opt`, `Jmin_upper_third` | §7.5 | The two-threshold colouring: 8a²J ≤ 4a²/(4a² + 2a − 1) |
+| `Jmin_third_bounds`, `Jmin_third_order`, `disc_lower_third`, `Mmin_lower_third` | Theorem G3, corollaries | Both bounds, the limit 1/2 of the third-order term, the discrete bound |
 
 ## Differences from the document
 
@@ -170,6 +201,10 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `Asym/Bal5.lean` | Theorem G (5): assembly `bal_core`, Proposition G′ (`prop_G_ge`, `prop_G_lt`) |
 | `Asym/Bal6.lean` | Theorem G (6): Lemma F `far_red_small`, `hext_of_far`, the minimisation `final_arith` |
 | `Asym/Bal7.lean` | Theorem G (7): `G_core`, `J_second_order`, `Jmin_second_bounds`, `Jmin_second_order`, `disc_lower_second`, `Mmin_lower_second` |
+| `Asym/Bal8.lean` | Theorem G3 (1): bathtub `bathtub_sq`, red mass above a balanced point `red_above`, `phi3_excess` |
+| `Asym/Bal9.lean` | Theorem G3 (2): Proposition G″ (`bal_core3`, `prop_G3_ge`, `prop_G3_lt`), `final_arith3` |
+| `Asym/Bal10.lean` | Theorem G3 (3): `G_core3`, `J_third_order`, `disc_lower_third`, `Mmin_lower_third` |
+| `Asym/Bal11.lean` | Theorem G3 (4): the two-threshold colouring `J_two`, `J_two_opt`, `Jmin_upper_third`, `Jmin_third_bounds`, `Jmin_third_order` |
 | `Asym/Check.lean` | `#print axioms` |
 
 ## Build
@@ -181,7 +216,7 @@ lake env lean Asym/Check.lean
 ```
 
 - Uses Lean `v4.37.0-rc2` and Mathlib `f5b7d335` (`lean-toolchain`, `lakefile.toml`, `lake-manifest.json`).
-- A full compile on top of a cached Mathlib takes about 6 minutes (31 files, about 7900 lines).
+- A full compile on top of a cached Mathlib takes about 7 minutes (35 files, about 9400 lines).
 - Other versions may turn deprecation warnings (`if_pos`, `push_neg`, etc.) into errors, so keep the versions pinned.
 
 **AI assistance.** This formalisation was developed with substantial help from an AI assistant.

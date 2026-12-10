@@ -4,7 +4,7 @@
 
 `mono-axay-z-family/asymptotic/PROOF_ASYMPTOTIC.md`의 점근 정리를 Lean 4 + Mathlib으로 옮긴 저장소입니다(영어판 증명은 `mono-axay-z-family/paper/`의 논문).
 
-**결과.** 이산 문제 그대로의 점근 정리가 **가정 없이** 기계 검증됩니다. 상수도 모두 명시돼 있어요. 2026-12-10부터는 둘째 항도 **모든** 색칠에 대해 검증됩니다(아래 정리 G): 모든 정수 a ≥ 32768에서 M_a(n) ≥ (1 − 1/(2a) − 1/a³)·n²/(8a⁶) − 4n.
+**결과.** 이산 문제 그대로의 점근 정리가 **가정 없이** 기계 검증됩니다. 상수도 모두 명시돼 있어요. 2026-12-10부터는 둘째 항과 셋째 항도 **모든** 색칠에 대해 검증됩니다(아래 정리 G, G3): 모든 정수 a ≥ 32768에서 M_a(n) ≥ (1 − 1/(2a) + 1/(2a²) − 2/a³)·n²/(8a⁶) − 4n이고, 연속 모델에서 8a²·J_min(a) = 1 − 1/(2a) + 1/(2a²) + O(1/a³)입니다.
 
 ## 증명된 것
 
@@ -27,7 +27,32 @@ theorem Asym.Mmin_limit {ε : ℝ} (hε : 0 < ε) :
       |8 * (A:ℝ) ^ 6 * Mmin A n / (n:ℝ) ^ 2 - 1| ≤ ε
 ```
 
-**모든 색칠의 둘째 항 (정리 G, 새로).** `mono-axay-z-family/asymptotic/`의 `SECOND_ORDER.md` §6입니다. 증명은 문턱을 *균형점* c(Q(2c) = c)에서 잽니다. 그 점에서는 보조정리 S의 반쪽 정사각형 계산이 모든 결함에 정확히 일차 비용을 매기므로, 사다리도, 문턱 색칠로의 환원도 필요 없습니다.
+**셋째 항 (정리 G3, 새로).** `mono-axay-z-family/asymptotic/`의 `SECOND_ORDER.md` §7입니다. 균형점에서는 c 위의 빨강 질량이 c 아래의 파랑 질량과 같습니다. 그래서 둘째 항에 필요한 c 아래의 파랑 배수가 c 위로 빨강을 밀어내고, 그 일차 비용이 셋째 항입니다. 맞는 상한은 두 문턱을 가진 색칠(배수는 [0, A), 배수가 아닌 수는 [0, B)에서 빨강, 큰 합은 빨강)에서 옵니다.
+
+```lean
+/-- 정리 G3: 모든 실수 a ≥ 32768과 모든 색칠에서 8a²J ≥ 1 − 1/(2a) + 1/(2a²) − 2/a³ -/
+theorem Asym.J_third_order (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 32768 ≤ a) :
+    1 - 1 / (2 * a) + 1 / (2 * a ^ 2) - 2 / a ^ 3 ≤ 8 * a ^ 2 * J a μ q ρ
+
+/-- 양쪽 경계:  1 − 1/(2a) + 1/(2a²) − 2/a³ ≤ 8a²·J_min ≤ 4a²/(4a² + 2a − 1) -/
+theorem Asym.Jmin_third_bounds {a : ℝ} (ha : 32768 ≤ a) :
+    1 - 1 / (2 * a) + 1 / (2 * a ^ 2) - 2 / a ^ 3 ≤ 8 * a ^ 2 * Jmin a
+      ∧ 8 * a ^ 2 * Jmin a ≤ 4 * a ^ 2 / (4 * a ^ 2 + 2 * a - 1)
+
+/-- 셋째 항:  a²·(8a²·J_min(a) − 1 + 1/(2a)) → 1/2 -/
+theorem Asym.Jmin_third_order :
+    Filter.Tendsto (fun a => a ^ 2 * (8 * a ^ 2 * Jmin a - (1 - 1 / (2 * a)))) Filter.atTop
+      (nhds (1 / 2))
+
+/-- 이산 형태: 정수 A ≥ 32768과 모든 n -/
+theorem Asym.Mmin_lower_third {A : ℕ} (hA : 32768 ≤ A) (n : ℕ) :
+    (1 - 1 / (2 * (A:ℝ)) + 1 / (2 * (A:ℝ) ^ 2) - 2 / (A:ℝ) ^ 3) * (n:ℝ) ^ 2 / (8 * (A:ℝ) ^ 6) - 4 * n
+      ≤ Mmin A n
+```
+
+상한은 `J_two_opt`입니다. D′ = 4a² + 2a − 1, A = 2a²/D′, B = (2a² + a)/D′로 두면 색칠 `lowInd A`, `lowInd B`, `fun _ => 1`이 8a²J ≤ 4a²/D′을 줍니다. 추측의 g*는 그다음 차수에서야 더 좋습니다.
+
+**모든 색칠의 둘째 항 (정리 G).** `mono-axay-z-family/asymptotic/`의 `SECOND_ORDER.md` §6입니다. 증명은 문턱을 *균형점* c(Q(2c) = c)에서 잽니다. 그 점에서는 보조정리 S의 반쪽 정사각형 계산이 모든 결함에 정확히 일차 비용을 매기므로, 사다리도, 문턱 색칠로의 환원도 필요 없습니다.
 
 ```lean
 /-- 정리 G: 모든 실수 a ≥ 32768과 모든 색칠에서 8a²J ≥ 1 − 1/(2a) − 1/a³ -/
@@ -130,6 +155,12 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `G_core`, `J_second_order` | §6.3 | 정리 G: 크기 a에서 보조정리 S 한 번, 먼 문턱은 보조정리 R과 H, 균형점은 중간값 정리 |
 | `final_arith` | §6.3 5단계 | δ에 대한 (2a/(2a+1))(1 − 2δ)² + 16a²h′δ²의 최솟값 ≥ 1 − 1/(2a) − 1/a³ |
 | `Jmin_second_bounds`, `Jmin_second_order`, `disc_lower_second`, `Mmin_lower_second` | 정리 G 따름 | J_min의 양쪽 경계, 극한 1/2, 이산 둘째 항 하한 |
+| `bathtub_sq`, `red_above` | SECOND_ORDER.md §7.2 (R) | 균형점 위의 빨강: 그 일차 비용이 E₃와 β²를 낸다(β는 c 아래의 파랑 질량) |
+| `int_min_phi3`, `phi3_excess` | §7.2 (P) | 강제된 빨강까지 넣은 배수의 맞바꿈: Φ₀ + (N(c)/a)² ≥ c²(a+1)/(a²(2a+3)) + 초과량 |
+| `bal_core3`, `prop_G3_ge`, `prop_G3_lt` | §7.3 | 명제 G″: J ≥ c²(a+1)/(a²(2a+3)) (c < ½이면 반쪽 빨강 결손 추가) |
+| `final_arith3`, `half_arith3`, `G_core3`, `J_third_order` | §7.4 | 정리 G3 |
+| `J_two`, `J_two_opt`, `Jmin_upper_third` | §7.5 | 두-문턱 색칠: 8a²J ≤ 4a²/(4a² + 2a − 1) |
+| `Jmin_third_bounds`, `Jmin_third_order`, `disc_lower_third`, `Mmin_lower_third` | 정리 G3 따름 | 양쪽 경계, 셋째 항의 극한 1/2, 이산 하한 |
 
 ## 문서와 다른 점
 
@@ -168,6 +199,10 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `Asym/Bal5.lean` | 정리 G (5): 조립 `bal_core`, 명제 G′ (`prop_G_ge`, `prop_G_lt`) |
 | `Asym/Bal6.lean` | 정리 G (6): 보조정리 F `far_red_small`, `hext_of_far`, 최소화 `final_arith` |
 | `Asym/Bal7.lean` | 정리 G (7): `G_core`, `J_second_order`, `Jmin_second_bounds`, `Jmin_second_order`, `disc_lower_second`, `Mmin_lower_second` |
+| `Asym/Bal8.lean` | 정리 G3 (1): 욕조 `bathtub_sq`, 균형점 위의 빨강 `red_above`, `phi3_excess` |
+| `Asym/Bal9.lean` | 정리 G3 (2): 명제 G″ (`bal_core3`, `prop_G3_ge`, `prop_G3_lt`), `final_arith3` |
+| `Asym/Bal10.lean` | 정리 G3 (3): `G_core3`, `J_third_order`, `disc_lower_third`, `Mmin_lower_third` |
+| `Asym/Bal11.lean` | 정리 G3 (4): 두-문턱 색칠 `J_two`, `J_two_opt`, `Jmin_upper_third`, `Jmin_third_bounds`, `Jmin_third_order` |
 | `Asym/Check.lean` | `#print axioms` |
 
 ## 빌드
@@ -179,7 +214,7 @@ lake env lean Asym/Check.lean
 ```
 
 - Lean `v4.37.0-rc2`와 Mathlib `f5b7d335`를 씁니다(`lean-toolchain`, `lakefile.toml`, `lake-manifest.json`).
-- 캐시된 Mathlib 위에서 전체 컴파일은 약 6분입니다(31개 파일, 약 7900줄).
+- 캐시된 Mathlib 위에서 전체 컴파일은 약 7분입니다(35개 파일, 약 9400줄).
 - 버전을 바꾸면 deprecated 경고(`if_pos`, `push_neg` 등)가 오류로 바뀔 수 있으니 버전을 고정해서 쓰세요.
 
 **AI 사용.** 이 형식화는 AI 어시스턴트의 도움을 크게 받아 만들었습니다.
