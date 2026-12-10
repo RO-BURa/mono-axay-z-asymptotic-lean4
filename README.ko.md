@@ -1,0 +1,142 @@
+[English](README.md) | **한국어**
+
+# ax + ay = z 점근 정리 — Lean 4 형식화 (완성)
+
+`mono-axay-z-family/asymptotic/PROOF_ASYMPTOTIC.md`의 점근 정리를 Lean 4 + Mathlib으로 옮긴 저장소입니다(영어판 증명은 `mono-axay-z-family/paper/`의 논문).
+
+**결과.** 이산 문제 그대로의 점근 정리가 **가정 없이** 기계 검증됩니다. 상수도 모두 명시돼 있어요.
+
+## 증명된 것
+
+M_a(n)은 {1, …, n}의 2-색칠 전체에 대한 최솟값이고, 세는 대상은 ax + ay = z의 단색 순서 해 (x, y, z) ∈ [1, n]³입니다.
+
+```lean
+/-- 정수 a ≥ 65536과 모든 n:  (1 − 800/a)·n²/(8a⁶) − 4n ≤ M_a(n) ≤ n²/(8a⁶) -/
+theorem Asym.Mmin_bounds {A : ℕ} (hA : 65536 ≤ A) (n : ℕ) :
+    (1 - 800 / (A:ℝ)) * (n:ℝ) ^ 2 / (8 * (A:ℝ) ^ 6) - 4 * n ≤ Mmin A n
+      ∧ (Mmin A n : ℝ) ≤ (n:ℝ) ^ 2 / (8 * (A:ℝ) ^ 6)
+
+/-- 비율 형태:  1 − 800/a − 32a⁶/n ≤ 8a⁶·M_a(n)/n² ≤ 1  (n ≥ 1) -/
+theorem Asym.Mmin_ratio {A n : ℕ} (hA : 65536 ≤ A) (hn : 1 ≤ n) :
+    1 - 800 / (A:ℝ) - 32 * (A:ℝ) ^ 6 / n ≤ 8 * (A:ℝ) ^ 6 * Mmin A n / (n:ℝ) ^ 2
+      ∧ 8 * (A:ℝ) ^ 6 * Mmin A n / (n:ℝ) ^ 2 ≤ 1
+
+/-- 극한 lim_{a→∞} lim_{n→∞} 8a⁶·M_a(n)/n² = 1 (ε 형태) -/
+theorem Asym.Mmin_limit {ε : ℝ} (hε : 0 < ε) :
+    ∃ A₀ : ℕ, ∀ A : ℕ, A₀ ≤ A → ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
+      |8 * (A:ℝ) ^ 6 * Mmin A n / (n:ℝ) ^ 2 - 1| ≤ ε
+```
+
+**둘째 항 (새로, 연속 모델).** 배수가 아닌 수가 한 문턱으로 칠해진 색칠에서는 추측식의 둘째 항 −1/(2a)까지 검증됩니다(`mono-axay-z-family/asymptotic/SECOND_ORDER.md`의 명제 T, 논문 명제 9.2. 맞는 상한은 논문 명제 9.1).
+
+```lean
+/-- 문턱 술어: 배수가 아닌 수가 [0, B)에서 빨강, [B, a]에서 파랑 -/
+def Asym.Thr (q : ℝ → ℝ) (a B : ℝ) : Prop :=
+  (∀ x, 0 ≤ x → x < B → q x = 1) ∧ (∀ x, B ≤ x → x ≤ a → q x = 0)
+
+/-- a ≥ 8192이고 q가 문턱이면, 배수의 색 μ와 큰 합의 색 ρ가 무엇이든 8a²J ≥ 1 − 1/(2a) − 1.001/a² -/
+theorem Asym.threshold_second_order (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 8192 ≤ a)
+    (ht : Thr q a B) :
+    1 - 1 / (2 * a) - 1001 / (1000 * a ^ 2) ≤ 8 * a ^ 2 * J a μ q ρ
+```
+
+색을 뒤집은 문턱(파랑 먼저)은 `threshold_second_order_blue`입니다.
+
+**맞는 상한과 둘째 항의 극한.** "반쪽 빨강"에서 배수의 첫 경계만 1/(4a+10)만큼 앞당긴 색칠(이것도 문턱 부류)은 8a²J ≤ 1 − 1/(2a+5)을 줍니다(`J_shift_opt`). 그래서 문턱 부류의 최솟값 `JminThr a`에 대해 다음이 검증됩니다.
+
+```lean
+/-- a ≥ 8192:  1 − 1/(2a) − 1.001/a² ≤ 8a²·J_min,문턱 ≤ 1 − 1/(2a+5) -/
+theorem Asym.JminThr_bounds {a : ℝ} (ha : 8192 ≤ a) :
+    1 - 1 / (2 * a) - 1001 / (1000 * a ^ 2) ≤ 8 * a ^ 2 * JminThr a
+      ∧ 8 * a ^ 2 * JminThr a ≤ 1 - 1 / (2 * a + 5)
+
+/-- 둘째 항:  a·(1 − 8a²·J_min,문턱(a)) → 1/2 -/
+theorem Asym.JminThr_second_order :
+    Filter.Tendsto (fun a => a * (1 - 8 * a ^ 2 * JminThr a)) Filter.atTop (nhds (1 / 2))
+
+/-- 모든 색칠의 최솟값에 대한 상한도 좋아집니다:  8a²·J_min(a) ≤ 1 − 1/(2a+5)  (a ≥ 4) -/
+theorem Asym.Jmin_upper_second {a : ℝ} (ha : 4 ≤ a) : 8 * a ^ 2 * Jmin a ≤ 1 - 1 / (2 * a + 5)
+```
+
+추측의 g*는 상한을 8a³/D(a) = 1 − 1/(2a) + 1/(2a²) − …로 조금 더 내리지만, 그 값은 이 저장소에서 형식화하지 않았습니다. 둘째 항에는 위의 간단한 색칠로 충분합니다.
+
+**정의는 다음 두 개뿐입니다.** 정리가 문제를 바르게 말하는지는 이 두 정의만 읽으면 확인할 수 있어요(`Asym/DiscCount.lean`, `Asym/DiscMain.lean`).
+
+```lean
+def monoTriples (a n : ℕ) (col : ℕ → Bool) : ℕ :=
+  ((Icc 1 n ×ˢ Icc 1 n ×ˢ Icc 1 n).filter
+    (fun t => a * t.1 + a * t.2.1 = t.2.2 ∧ col t.1 = col t.2.1 ∧ col t.2.1 = col t.2.2)).card
+
+def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n col = k}
+```
+
+**검증 상태.** sorry가 없습니다. 쓰는 공리는 Lean 표준 공리 셋(propext, Classical.choice, Quot.sound)뿐입니다(`Asym/Check.lean`의 `#print axioms`). 전체를 처음부터 컴파일해서 확인했습니다.
+
+## 증명의 구성
+
+| Lean 이름 | 문서 | 내용 |
+|---|---|---|
+| `mono_decomp` | §1.3 (0a) | 3차항 상쇄: #mono = Σ g(x)G(N − x) + Σ f(as)(2F(s−1) − (s−1)) |
+| `disc_reduction` | §1.3 (0b)–(0c) | 보조정리 0: n = a²m이면 m²·J(계단 색칠) ≤ #mono + 3n |
+| `disc_lower`, `disc_upper` | §1.3 (0d), §1.2 | 이산 하한과 "앞 절반 빨강" 색칠의 상한 |
+| `Jmin_limit`, `Jmin_bounds` | §8 | 연속 모델: 8a²·J_min(a) → 1, a ≥ 65536에서 1 − 800/a ≤ 8a²·J_min ≤ 1 |
+| `asymptotic_rate` | §8 | a ≥ 65536이면 모든 색칠에서 J ≥ (1 − 800/a)/(8a²) |
+| `asymptotic_lower_explicit` | §8 | a₀(τ) = max(16384, 128/τ, 2/ε), ε = min(τ/400, 1/32768) |
+| `lemmaS_explicit` | 보조정리 S (§3) | E_X(q) ≤ (ε²/16)X²이면 [0, X/2] 위의 q는 어떤 문턱 함수와 L¹ 거리 εX 이내 |
+| `E_ge_half` | §3 (S1) | 반쪽 정사각형 제한 |
+| `one_sided`, `one_sided_up` | §3 (S2) | 이탈 보조정리 |
+| `J_half` | §1.2 | "반쪽 빨강" 색칠에서 J ≤ 1/(8a²) |
+| `lemmaC`, `lemmaH`, `lemmaR`, `ladder` | 보조정리 C, H, R, K | 문턱 충전, 중간 문턱 배제, 넓은 빨강 배제, 사다리 |
+| `RR_sub_BB`, `RR_ge_two`, `J_swap`, `E_le_two_J` | (I1), (I5), (I6), (I3) | 기본 항등식과 비교 |
+| `threshold_second_order`, `threshold_second_order_explicit` | SECOND_ORDER.md 명제 T | 문턱 부류의 둘째 항: 8a²J ≥ 1 − 1/(2a) − 1.001/a² (a ≥ 8192) |
+| `Thr.core`, `Thr.windows123` | 명제 T (R1), (R1′), (R2) | 작은 합과 중간 합의 세 창 |
+| `Thr.half_red_deficit` | 명제 T (H) | B = ½ − δ일 때 결합된 합 [2B, 1]과 자유로운 합 [2aB, a]에서 2δ²(1 − 1/a)²(1 − 1/(2a))² |
+| `lam_trick` | 명제 T (T1) | 배수의 점별 최소(λ 기법) |
+| `Thr.far`, `Thr.many_blue` | 명제 T (T0), (T1) | 먼 문턱과 파랑 배수가 너무 많은 경우 |
+| `J_shift`, `J_shift_opt` | SECOND_ORDER.md §1 | 배수의 첫 경계를 δ만큼 앞당긴 색칠: 8a²J ≤ (1 − 2δ)² + (8a + 16)δ², δ = 1/(4a+10)에서 1 − 1/(2a+5) |
+| `JminThr_bounds`, `JminThr_second_order` | SECOND_ORDER.md §2 따름 | 문턱 부류의 양쪽 경계와 둘째 항의 극한 1/2 |
+| `Jmin_upper_second` | | 전체 최솟값의 상한 8a²J_min ≤ 1 − 1/(2a+5) |
+
+## 문서와 다른 점
+
+- **보조정리 H의 "이탈 없음" 경우.** 욕조 원리 대신 보너스를 2e로 잡았습니다. 하한이 J ≥ min(m²/2, 2e·Y_max)로 약해졌지만, e ≥ 1/a라서 본 증명에는 충분합니다.
+- **상한.** 문서의 g*(J = a/D) 대신 더 간단한 "반쪽 빨강" 색칠(J = 1/(8a²))을 씁니다. 극한에는 이것으로 충분합니다.
+- **연속 모델의 a.** 연속 쪽 정리는 a를 실수로 다룹니다. 이산 정리는 정수 a에 그것을 씁니다.
+- **명제 T의 주 경우.** 문서의 "초과량 두 개(욕조 원리)" 대신, 배수 밀도에 대해 점별로 성립하는 부등식 하나(λ 기법, λ = c(m − m*))를 적분합니다. 결론의 상수(1.001)는 같습니다. 먼 경우는 Lean 판 보조정리 H와 R로 처리합니다.
+
+## 파일
+
+| 파일 | 내용 |
+|---|---|
+| `Asym/Defs.lean` | 색 밀도 `Col`, r = μ/a + (1−1/a)q, RR, BB, Q, cost, J, 가측성·적분가능성 도구 |
+| `Asym/Ident.lean` | (I1), (I5), Q의 단조성·립시츠성, J를 부분 구간으로 아래에서 누르기 |
+| `Asym/Kernel.lean` | 보조정리 C용 바깥 파랑 쌍 커널, Fubini, 두 창에서의 점별 하한 |
+| `Asym/LemmaC.lean`, `LemmaH.lean`, `LemmaR.lean` | 보조정리 C, H, R |
+| `Asym/Swap.lean` | 색 교환, E_X ≤ 2J, 문턱 술어, `LemmaS`의 진술 |
+| `Asym/Ladder.lean` | 보조정리 K |
+| `Asym/Main.lean` | 경우 나누기 `asymptotic_lower_core` |
+| `Asym/LemmaS1.lean`–`LemmaS3.lean` | 보조정리 S(반쪽 정사각형, 이탈 보조정리, 조립), 명시적 a₀와 속도 |
+| `Asym/Upper.lean` | "반쪽 빨강" 상한, `Jmin`, 연속 극한 |
+| `Asym/DiscCount.lean` | 이산 개수 `monoTriples`, 3차항 상쇄 분해 `mono_decomp` |
+| `Asym/DiscStep.lean` | 색칠에서 만든 계단 밀도 μ, q, ρ, 블록 끝의 Q, 삼각형 Fubini |
+| `Asym/DiscBound.lean` | 보조정리 0 `disc_reduction` |
+| `Asym/DiscMain.lean` | 이산 정리 `disc_lower`, `disc_upper`, `Mmin_bounds`, `Mmin_ratio`, `Mmin_limit` |
+| `Asym/Thr1.lean` | 문턱 술어 `Thr`, 다섯 창에서의 점별 하한 |
+| `Asym/Thr2.lean` | 창 분해 `J_ge_windows`, 작은 합과 중간 합의 적분 (`W3_bound`) |
+| `Asym/Thr3.lean` | 반-빨강 결손 `Thr.half_red_deficit` (Fubini 포함) |
+| `Asym/Thr4.lean` | 문턱에서의 값, 욕조 하한, λ 기법 `lam_trick` |
+| `Asym/Thr5.lean` | 조립: `Thr.core`, `Thr.many_blue`, `Thr.far`, 수치 마무리, `threshold_second_order` |
+| `Asym/Thr6.lean` | 맞는 상한 `J_shift_opt`, 문턱 부류의 최솟값 `JminThr`, `JminThr_bounds`, `JminThr_second_order`, `Jmin_upper_second` |
+| `Asym/Check.lean` | `#print axioms` |
+
+## 빌드
+
+```
+lake exe cache get
+lake build
+lake env lean Asym/Check.lean
+```
+
+- Lean `v4.37.0-rc2`와 Mathlib `f5b7d335`를 씁니다(`lean-toolchain`, `lakefile.toml`, `lake-manifest.json`).
+- 캐시된 Mathlib 위에서 전체 컴파일은 약 4분입니다(24개 파일, 약 5600줄).
+- 버전을 바꾸면 deprecated 경고(`if_pos`, `push_neg` 등)가 오류로 바뀔 수 있으니 버전을 고정해서 쓰세요.

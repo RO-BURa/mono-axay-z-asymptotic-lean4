@@ -11,3 +11,13 @@ import Asym.LemmaS1
 import Asym.LemmaS2
 import Asym.LemmaS3
 import Asym.Upper
+import Asym.DiscCount
+import Asym.DiscStep
+import Asym.DiscBound
+import Asym.DiscMain
+import Asym.Thr1
+import Asym.Thr2
+import Asym.Thr3
+import Asym.Thr4
+import Asym.Thr5
+import Asym.Thr6

@@ -1,83 +1,137 @@
-# ax + ay = z 점근 정리 — Lean 4 형식화 (2단계)
+**English** | [한국어](README.ko.md)
 
-`mono-axay-z-family/asymptotic/PROOF_ASYMPTOTIC.md`의 점근 정리를 Lean 4 + Mathlib으로 옮기는 작업입니다.
+# Asymptotic theorem for ax + ay = z — Lean 4 formalisation (complete)
 
-**2단계 결과.** 보조정리 S(안정성)까지 증명해서, 연속 모델의 점근 정리가 **가정 없이** 기계 검증됩니다. 수렴 속도와 상수도 명시됩니다.
+This repository formalises in Lean 4 + Mathlib the asymptotic theorem of `mono-axay-z-family/asymptotic/PROOF_ASYMPTOTIC.md` (the English version of the proof is the paper in `mono-axay-z-family/paper/`).
 
-## 증명된 것
+**Result.** The asymptotic theorem for the discrete problem itself is machine-checked **with no assumptions**, and all constants are explicit.
+
+## What is proved
+
+M_a(n) is the minimum over all 2-colourings of {1, …, n}; the objects counted are the monochromatic ordered solutions (x, y, z) ∈ [1, n]³ of ax + ay = z.
 
 ```lean
-/-- 연속 모델의 점근 정리: 8a² · J_min(a) → 1 -/
-theorem Asym.Jmin_limit :
-    Filter.Tendsto (fun a => 8 * a ^ 2 * Jmin a) Filter.atTop (nhds 1)
+/-- integers a ≥ 65536 and all n:  (1 − 800/a)·n²/(8a⁶) − 4n ≤ M_a(n) ≤ n²/(8a⁶) -/
+theorem Asym.Mmin_bounds {A : ℕ} (hA : 65536 ≤ A) (n : ℕ) :
+    (1 - 800 / (A:ℝ)) * (n:ℝ) ^ 2 / (8 * (A:ℝ) ^ 6) - 4 * n ≤ Mmin A n
+      ∧ (Mmin A n : ℝ) ≤ (n:ℝ) ^ 2 / (8 * (A:ℝ) ^ 6)
 
-/-- 양쪽 한계: a ≥ 65536이면 (1 − 800/a)/(8a²) ≤ J_min(a) ≤ 1/(8a²) -/
-theorem Asym.Jmin_bounds {a : ℝ} (ha : 65536 ≤ a) :
-    (1 - 800 / a) / (8 * a ^ 2) ≤ Jmin a ∧ Jmin a ≤ 1 / (8 * a ^ 2)
+/-- ratio form:  1 − 800/a − 32a⁶/n ≤ 8a⁶·M_a(n)/n² ≤ 1  (n ≥ 1) -/
+theorem Asym.Mmin_ratio {A n : ℕ} (hA : 65536 ≤ A) (hn : 1 ≤ n) :
+    1 - 800 / (A:ℝ) - 32 * (A:ℝ) ^ 6 / n ≤ 8 * (A:ℝ) ^ 6 * Mmin A n / (n:ℝ) ^ 2
+      ∧ 8 * (A:ℝ) ^ 6 * Mmin A n / (n:ℝ) ^ 2 ≤ 1
+
+/-- the limit lim_{a→∞} lim_{n→∞} 8a⁶·M_a(n)/n² = 1 (ε form) -/
+theorem Asym.Mmin_limit {ε : ℝ} (hε : 0 < ε) :
+    ∃ A₀ : ℕ, ∀ A : ℕ, A₀ ≤ A → ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
+      |8 * (A:ℝ) ^ 6 * Mmin A n / (n:ℝ) ^ 2 - 1| ≤ ε
 ```
 
-**뜻.**
-- J는 연속 모델의 단색 해 밀도입니다(문서 §1). 단색 해 개수로는 #mono ≈ n²·J/a⁴입니다.
-- J_min(a)는 모든 색칠(배수의 색 μ, 비배수의 색 q, 큰 합의 색 ρ, 값은 [0, 1])에 대한 J의 하한입니다.
-- 그래서 a ≥ 65536이면 1 − 800/a ≤ 8a²·J_min(a) ≤ 1입니다.
-- **검증 상태.** sorry가 없습니다. 쓰는 공리는 Lean 표준 공리 셋(propext, Classical.choice, Quot.sound)뿐입니다(`Asym/Check.lean`의 `#print axioms`). 전체를 처음부터 컴파일해서 확인했습니다.
+**Second-order term (new, continuum model).** For colourings in which the non-multiples are coloured by a single threshold, the conjectured formula is verified up to its second-order term −1/(2a) (Proposition T of `mono-axay-z-family/asymptotic/SECOND_ORDER.md`, Proposition 9.2 of the paper; the matching upper bound is Proposition 9.1 of the paper).
 
-**중간 정리들.**
+```lean
+/-- threshold predicate: the non-multiples are red on [0, B) and blue on [B, a] -/
+def Asym.Thr (q : ℝ → ℝ) (a B : ℝ) : Prop :=
+  (∀ x, 0 ≤ x → x < B → q x = 1) ∧ (∀ x, B ≤ x → x ≤ a → q x = 0)
 
-| Lean 이름 | 문서 | 내용 |
+/-- if a ≥ 8192 and q is a threshold, then 8a²J ≥ 1 − 1/(2a) − 1.001/a²,
+    whatever the colour μ of the multiples and ρ of the large sums -/
+theorem Asym.threshold_second_order (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 8192 ≤ a)
+    (ht : Thr q a B) :
+    1 - 1 / (2 * a) - 1001 / (1000 * a ^ 2) ≤ 8 * a ^ 2 * J a μ q ρ
+```
+
+The reversed threshold (blue first) is `threshold_second_order_blue`.
+
+**Matching upper bound and the limit of the second-order term.** The "half red" colouring with only the first boundary of the multiples moved forward by 1/(4a+10) (again a threshold colouring) gives 8a²J ≤ 1 − 1/(2a+5) (`J_shift_opt`). So the following are verified for the minimum `JminThr a` over the threshold class.
+
+```lean
+/-- a ≥ 8192:  1 − 1/(2a) − 1.001/a² ≤ 8a²·J_min,thr ≤ 1 − 1/(2a+5) -/
+theorem Asym.JminThr_bounds {a : ℝ} (ha : 8192 ≤ a) :
+    1 - 1 / (2 * a) - 1001 / (1000 * a ^ 2) ≤ 8 * a ^ 2 * JminThr a
+      ∧ 8 * a ^ 2 * JminThr a ≤ 1 - 1 / (2 * a + 5)
+
+/-- second-order term:  a·(1 − 8a²·J_min,thr(a)) → 1/2 -/
+theorem Asym.JminThr_second_order :
+    Filter.Tendsto (fun a => a * (1 - 8 * a ^ 2 * JminThr a)) Filter.atTop (nhds (1 / 2))
+
+/-- the upper bound for the minimum over all colourings improves too:
+    8a²·J_min(a) ≤ 1 − 1/(2a+5)  (a ≥ 4) -/
+theorem Asym.Jmin_upper_second {a : ℝ} (ha : 4 ≤ a) : 8 * a ^ 2 * Jmin a ≤ 1 - 1 / (2 * a + 5)
+```
+
+The conjectured g* lowers the upper bound a little further, to 8a³/D(a) = 1 − 1/(2a) + 1/(2a²) − …, but that value is not formalised in this repository. The simple colouring above suffices for the second-order term.
+
+**Only two definitions need to be trusted.** To check that the theorem states the right problem, it is enough to read these two definitions (`Asym/DiscCount.lean`, `Asym/DiscMain.lean`).
+
+```lean
+def monoTriples (a n : ℕ) (col : ℕ → Bool) : ℕ :=
+  ((Icc 1 n ×ˢ Icc 1 n ×ˢ Icc 1 n).filter
+    (fun t => a * t.1 + a * t.2.1 = t.2.2 ∧ col t.1 = col t.2.1 ∧ col t.2.1 = col t.2.2)).card
+
+def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n col = k}
+```
+
+**Verification status.** There is no `sorry`. The only axioms used are Lean's three standard axioms (propext, Classical.choice, Quot.sound) (`#print axioms` in `Asym/Check.lean`). Everything was checked by compiling from scratch.
+
+## Structure of the proof
+
+| Lean name | Document | Content |
 |---|---|---|
-| `lemmaS_explicit` | 보조정리 S (§3) | E_X(q) ≤ (ε²/16)X²이면 [0, X/2] 위의 q는 어떤 문턱 함수와 L¹ 거리 εX 이내 |
-| `lemmaS_holds` | 보조정리 S | 1단계에서 가정이던 명제 `LemmaS`가 참 |
-| `E_ge_half` | §3 (S1) | 반쪽 정사각형 제한: E_{2Y} ≥ Q(Y)² − ∫P₊ − ∫(K − P)₊ |
-| `one_sided`, `one_sided_up` | §3 (S2) | 이탈 보조정리: ∫(−P)₊ ≤ d(2M − 2h) − d², ∫(P − K)₊ ≤ h(2M − 2d) − h² |
-| `asymptotic_lower_unconditional` | 점근 정리′ | 모든 τ ∈ (0, 1/10)에 a₀가 있어서 a ≥ a₀이면 J ≥ (1 − τ)/(8a²) |
-| `asymptotic_lower_explicit` | §8 | a₀ = max(16384, 128/τ, 2/ε), ε = min(τ/400, 1/32768) |
-| `asymptotic_rate` | §8 | a ≥ 65536이면 J ≥ (1 − 800/a)/(8a²) |
-| `J_half` | §1.2 | "반쪽 빨강" 색칠에서 J ≤ 1/(8a²) |
-| `RR_sub_BB` | (I1) | 2색 상쇄 항등식 RR − BB = 2Q − ω |
-| `RR_ge_two` | (I5) | ω ≥ 2b이면 RR(ω) ≥ 2∫₀ᵇ r(ξ)r(ω−ξ) |
-| `J_swap` | (I6) | 두 색을 바꿔도 J는 그대로 |
-| `E_le_two_J` | (I3) | 보조정리 S의 범함수 E_X(q) ≤ 2J |
-| `lemmaC` | 보조정리 C | 문턱 B에서 J ≥ (B − 5e)²/(a(2a+1)) |
-| `lemmaH` | 보조정리 H | 중간 문턱에서 J ≥ min(m²/2, 2e·Y_max) |
-| `lemmaR` | 보조정리 R | 넓게 빨강이면 J ≥ L²/(64a²) |
-| `ladder` | 보조정리 K | 사다리: 척도를 올라가며 문턱 위치를 추적 |
-| `main_red`, `asymptotic_lower_core` | §8 | 세 경우 나누기와 상수 선택 |
+| `mono_decomp` | §1.3 (0a) | Cubic cancellation: #mono = Σ g(x)G(N − x) + Σ f(as)(2F(s−1) − (s−1)) |
+| `disc_reduction` | §1.3 (0b)–(0c) | Lemma 0: for n = a²m, m²·J(step colouring) ≤ #mono + 3n |
+| `disc_lower`, `disc_upper` | §1.3 (0d), §1.2 | The discrete lower bound, and the upper bound from the "first half red" colouring |
+| `Jmin_limit`, `Jmin_bounds` | §8 | Continuum model: 8a²·J_min(a) → 1, and 1 − 800/a ≤ 8a²·J_min ≤ 1 for a ≥ 65536 |
+| `asymptotic_rate` | §8 | For a ≥ 65536, J ≥ (1 − 800/a)/(8a²) for every colouring |
+| `asymptotic_lower_explicit` | §8 | a₀(τ) = max(16384, 128/τ, 2/ε), ε = min(τ/400, 1/32768) |
+| `lemmaS_explicit` | Lemma S (§3) | If E_X(q) ≤ (ε²/16)X², then q on [0, X/2] is within L¹ distance εX of some threshold function |
+| `E_ge_half` | §3 (S1) | Half-square restriction |
+| `one_sided`, `one_sided_up` | §3 (S2) | Excursion lemma |
+| `J_half` | §1.2 | J ≤ 1/(8a²) for the "half red" colouring |
+| `lemmaC`, `lemmaH`, `lemmaR`, `ladder` | Lemmas C, H, R, K | Threshold charging, excluding intermediate thresholds, excluding wide red, the ladder |
+| `RR_sub_BB`, `RR_ge_two`, `J_swap`, `E_le_two_J` | (I1), (I5), (I6), (I3) | Basic identities and comparisons |
+| `threshold_second_order`, `threshold_second_order_explicit` | SECOND_ORDER.md Proposition T | Second-order term in the threshold class: 8a²J ≥ 1 − 1/(2a) − 1.001/a² (a ≥ 8192) |
+| `Thr.core`, `Thr.windows123` | Proposition T (R1), (R1′), (R2) | The three windows of small and middle sums |
+| `Thr.half_red_deficit` | Proposition T (H) | For B = ½ − δ: 2δ²(1 − 1/a)²(1 − 1/(2a))² from the coupled sums [2B, 1] and the free sums [2aB, a] |
+| `lam_trick` | Proposition T (T1) | Pointwise minimum for the multiples (λ trick) |
+| `Thr.far`, `Thr.many_blue` | Proposition T (T0), (T1) | Distant thresholds, and too many blue multiples |
+| `J_shift`, `J_shift_opt` | SECOND_ORDER.md §1 | The colouring with the first boundary of the multiples moved forward by δ: 8a²J ≤ (1 − 2δ)² + (8a + 16)δ², which equals 1 − 1/(2a+5) at δ = 1/(4a+10) |
+| `JminThr_bounds`, `JminThr_second_order` | SECOND_ORDER.md §2, corollary | Both bounds in the threshold class, and the limit 1/2 of the second-order term |
+| `Jmin_upper_second` | | Upper bound for the overall minimum, 8a²J_min ≤ 1 − 1/(2a+5) |
 
-## 남은 것
+## Differences from the document
 
-**이산 → 연속 환원(문서 §1.3, 보조정리 0)** 하나입니다.
-- 내용: {1, …, n}의 모든 2-색칠에서 #mono ≥ (n²/a⁴)·J_min(a) − o(n²)입니다.
-- 이것이 들어오면 정수 a에 대한 이산 명제 liminf_n M_a(n)/n² ≥ (1 − 800/a)/(8a⁶)까지 Lean으로 닫힙니다.
-- a = 2판은 `mono-2x2y-z-lean4`의 `Disc*.lean`에 있습니다. 일반 a로 넓힐 계획은 문서 §10에 적었습니다.
+- **The "no excursion" case of Lemma H.** Instead of the bathtub principle, the bonus is taken to be 2e. The bound weakens to J ≥ min(m²/2, 2e·Y_max), which suffices for the main proof since e ≥ 1/a.
+- **Upper bound.** Instead of the document's g* (J = a/D), the simpler "half red" colouring (J = 1/(8a²)) is used; it suffices for the limit.
+- **a in the continuum model.** The continuum theorems treat a as a real number; the discrete theorem applies them to integers a.
+- **Main case of Proposition T.** Instead of the document's "two excess terms (bathtub principle)", a single inequality that holds pointwise for the density of the multiples is integrated (λ trick, λ = c(m − m*)). The constant in the conclusion (1.001) is the same. The far cases are handled by the Lean versions of Lemmas H and R.
 
-## 문서와 다른 점
+## Files
 
-- **보조정리 H의 "이탈 없음" 경우.** 욕조 원리 대신 보너스를 2e로 잡았습니다. 그래서 하한이 J ≥ min(m²/2, 2e·Y_max)로 약해졌지만, e ≥ 1/a라서 본 증명에는 충분합니다.
-- **상한.** 문서의 g*(J = a/D) 대신 더 간단한 "반쪽 빨강" 색칠(J = 1/(8a²))을 씁니다. 극한에는 이것으로 충분합니다.
-- **a의 범위.** a를 실수로 다룹니다. 정수 a는 그 특수한 경우입니다.
-- **합의 색 ρ.** 자유로운 합(ω > 1)의 색을 임의의 함수로 둡니다. 하한은 모든 ρ에 대해 성립합니다.
-
-## 파일
-
-| 파일 | 내용 |
+| File | Content |
 |---|---|
-| `Asym/Defs.lean` | 색 밀도 `Col`, r = μ/a + (1−1/a)q, RR, BB, Q, cost, J, 가측성·적분가능성 도구 |
-| `Asym/Ident.lean` | (I1), (I5), Q의 단조성·립시츠성, J를 부분 구간으로 아래에서 누르기 |
-| `Asym/Kernel.lean` | 보조정리 C용 바깥 파랑 쌍 커널, Fubini, 두 창에서의 점별 하한 |
-| `Asym/LemmaC.lean` | 보조정리 C |
-| `Asym/LemmaH.lean` | 보조정리 H (첫 이탈점 ω₁ = inf{2Q > ω}) |
-| `Asym/LemmaR.lean` | 보조정리 R |
-| `Asym/Swap.lean` | 색 교환, E_X ≤ 2J, 문턱 술어, `LemmaS`의 진술 |
-| `Asym/Ladder.lean` | 보조정리 K |
-| `Asym/Main.lean` | 경우 나누기 `asymptotic_lower_core`, 조건부 판 `asymptotic_lower` |
-| `Asym/LemmaS1.lean` | 보조정리 S 1단계: 반쪽 정사각형 커널, Fubini, `E_ge_half` |
-| `Asym/LemmaS2.lean` | 보조정리 S 2단계: 잘린 천막 적분, 이탈 보조정리 |
-| `Asym/LemmaS3.lean` | 보조정리 S 조립(`lemmaS_explicit`, `lemmaS_holds`), 가정 없는 정리, 명시적 a₀와 속도 |
-| `Asym/Upper.lean` | "반쪽 빨강" 상한 `J_half`, `Jmin`, `Jmin_bounds`, `Jmin_limit` |
+| `Asym/Defs.lean` | Colour densities `Col`, r = μ/a + (1−1/a)q, RR, BB, Q, cost, J; tools for measurability and integrability |
+| `Asym/Ident.lean` | (I1), (I5), monotonicity and Lipschitz property of Q, bounding J from below on sub-intervals |
+| `Asym/Kernel.lean` | Outer blue-pair kernel for Lemma C, Fubini, pointwise lower bounds on two windows |
+| `Asym/LemmaC.lean`, `LemmaH.lean`, `LemmaR.lean` | Lemmas C, H, R |
+| `Asym/Swap.lean` | Colour swap, E_X ≤ 2J, threshold predicates, the statement of `LemmaS` |
+| `Asym/Ladder.lean` | Lemma K |
+| `Asym/Main.lean` | Case analysis `asymptotic_lower_core` |
+| `Asym/LemmaS1.lean`–`LemmaS3.lean` | Lemma S (half square, excursion lemma, assembly), explicit a₀ and rate |
+| `Asym/Upper.lean` | "Half red" upper bound, `Jmin`, the continuum limit |
+| `Asym/DiscCount.lean` | Discrete count `monoTriples`, cubic-cancellation decomposition `mono_decomp` |
+| `Asym/DiscStep.lean` | Step densities μ, q, ρ built from a colouring, Q at block ends, triangle Fubini |
+| `Asym/DiscBound.lean` | Lemma 0 `disc_reduction` |
+| `Asym/DiscMain.lean` | Discrete theorems `disc_lower`, `disc_upper`, `Mmin_bounds`, `Mmin_ratio`, `Mmin_limit` |
+| `Asym/Thr1.lean` | Threshold predicate `Thr`, pointwise lower bounds on the five windows |
+| `Asym/Thr2.lean` | Window decomposition `J_ge_windows`, integrals over the small and middle sums (`W3_bound`) |
+| `Asym/Thr3.lean` | Half-red deficit `Thr.half_red_deficit` (including Fubini) |
+| `Asym/Thr4.lean` | Values at a threshold, the bathtub bound, the λ trick `lam_trick` |
+| `Asym/Thr5.lean` | Assembly: `Thr.core`, `Thr.many_blue`, `Thr.far`, numerical endgame, `threshold_second_order` |
+| `Asym/Thr6.lean` | Matching upper bound `J_shift_opt`, minimum over the threshold class `JminThr`, `JminThr_bounds`, `JminThr_second_order`, `Jmin_upper_second` |
 | `Asym/Check.lean` | `#print axioms` |
 
-## 빌드
+## Build
 
 ```
 lake exe cache get
@@ -85,6 +139,6 @@ lake build
 lake env lean Asym/Check.lean
 ```
 
-- Lean `v4.37.0-rc2`와 Mathlib `f5b7d335`를 씁니다(`lean-toolchain`, `lakefile.toml`, `lake-manifest.json`).
-- 캐시된 Mathlib 위에서 전체 컴파일은 약 2분입니다.
-- 버전을 바꾸면 deprecated 경고(`if_pos`, `push_neg` 등)가 오류로 바뀔 수 있으니 버전을 고정해서 쓰세요.
+- Uses Lean `v4.37.0-rc2` and Mathlib `f5b7d335` (`lean-toolchain`, `lakefile.toml`, `lake-manifest.json`).
+- A full compile on top of a cached Mathlib takes about 4 minutes (24 files, about 5600 lines).
+- Other versions may turn deprecation warnings (`if_pos`, `push_neg`, etc.) into errors, so keep the versions pinned.
