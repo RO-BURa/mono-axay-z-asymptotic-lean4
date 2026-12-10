@@ -4,7 +4,7 @@
 
 `mono-axay-z-family/asymptotic/PROOF_ASYMPTOTIC.md`의 점근 정리를 Lean 4 + Mathlib으로 옮긴 저장소입니다(영어판 증명은 `mono-axay-z-family/paper/`의 논문).
 
-**결과.** 이산 문제 그대로의 점근 정리가 **가정 없이** 기계 검증됩니다. 상수도 모두 명시돼 있어요.
+**결과.** 이산 문제 그대로의 점근 정리가 **가정 없이** 기계 검증됩니다. 상수도 모두 명시돼 있어요. 2026-12-10부터는 둘째 항도 **모든** 색칠에 대해 검증됩니다(아래 정리 G): 모든 정수 a ≥ 32768에서 M_a(n) ≥ (1 − 1/(2a) − 1/a³)·n²/(8a⁶) − 4n.
 
 ## 증명된 것
 
@@ -27,7 +27,30 @@ theorem Asym.Mmin_limit {ε : ℝ} (hε : 0 < ε) :
       |8 * (A:ℝ) ^ 6 * Mmin A n / (n:ℝ) ^ 2 - 1| ≤ ε
 ```
 
-**둘째 항 (새로, 연속 모델).** 배수가 아닌 수가 한 문턱으로 칠해진 색칠에서는 추측식의 둘째 항 −1/(2a)까지 검증됩니다(`mono-axay-z-family/asymptotic/SECOND_ORDER.md`의 명제 T, 논문 명제 9.2. 맞는 상한은 논문 명제 9.1).
+**모든 색칠의 둘째 항 (정리 G, 새로).** `mono-axay-z-family/asymptotic/`의 `SECOND_ORDER.md` §6입니다. 증명은 문턱을 *균형점* c(Q(2c) = c)에서 잽니다. 그 점에서는 보조정리 S의 반쪽 정사각형 계산이 모든 결함에 정확히 일차 비용을 매기므로, 사다리도, 문턱 색칠로의 환원도 필요 없습니다.
+
+```lean
+/-- 정리 G: 모든 실수 a ≥ 32768과 모든 색칠에서 8a²J ≥ 1 − 1/(2a) − 1/a³ -/
+theorem Asym.J_second_order (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 32768 ≤ a) :
+    1 - 1 / (2 * a) - 1 / a ^ 3 ≤ 8 * a ^ 2 * J a μ q ρ
+
+/-- 최솟값의 양쪽 경계:  1 − 1/(2a) − 1/a³ ≤ 8a²·J_min ≤ 1 − 1/(2a+5) -/
+theorem Asym.Jmin_second_bounds {a : ℝ} (ha : 32768 ≤ a) :
+    1 - 1 / (2 * a) - 1 / a ^ 3 ≤ 8 * a ^ 2 * Jmin a
+      ∧ 8 * a ^ 2 * Jmin a ≤ 1 - 1 / (2 * a + 5)
+
+/-- 둘째 항:  a·(1 − 8a²·J_min(a)) → 1/2 -/
+theorem Asym.Jmin_second_order :
+    Filter.Tendsto (fun a => a * (1 - 8 * a ^ 2 * Jmin a)) Filter.atTop (nhds (1 / 2))
+
+/-- 이산 형태: 정수 A ≥ 32768과 모든 n -/
+theorem Asym.Mmin_lower_second {A : ℕ} (hA : 32768 ≤ A) (n : ℕ) :
+    (1 - 1 / (2 * (A:ℝ)) - 1 / (A:ℝ) ^ 3) * (n:ℝ) ^ 2 / (8 * (A:ℝ) ^ 6) - 4 * n ≤ Mmin A n
+```
+
+위의 `Mmin_bounds`(상한 n²/(8a⁶))와 합치면 이산 문제의 둘째 항 하한이 됩니다. a ≥ 32768에서는 `Mmin_bounds`의 하한 1 − 800/a를 대신합니다.
+
+**문턱 부류의 둘째 항 (이전 결과).** 배수가 아닌 수가 한 문턱으로 칠해진 색칠에서는 추측식의 둘째 항 −1/(2a)까지 검증됩니다(`mono-axay-z-family/asymptotic/SECOND_ORDER.md`의 명제 T, 논문 명제 9.2. 맞는 상한은 논문 명제 9.1).
 
 ```lean
 /-- 문턱 술어: 배수가 아닌 수가 [0, B)에서 빨강, [B, a]에서 파랑 -/
@@ -96,6 +119,17 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `J_shift`, `J_shift_opt` | SECOND_ORDER.md §1 | 배수의 첫 경계를 δ만큼 앞당긴 색칠: 8a²J ≤ (1 − 2δ)² + (8a + 16)δ², δ = 1/(4a+10)에서 1 − 1/(2a+5) |
 | `JminThr_bounds`, `JminThr_second_order` | SECOND_ORDER.md §2 따름 | 문턱 부류의 양쪽 경계와 둘째 항의 극한 1/2 |
 | `Jmin_upper_second` | | 전체 최솟값의 상한 8a²J_min ≤ 1 − 1/(2a+5) |
+| `J_ge_split` | SECOND_ORDER.md §6.1 (B1) | 정확한 분해 cost = min(RR, BB) + c·P₊ + (1 − c)·P₋, 그래서 J ≥ E_a + W₀ + W₁ |
+| `E_ge_half_ext` | §6.1 (B2) | 보조정리 S의 반쪽 정사각형 하한에서 [Y, 2Y]의 바깥 쌍을 남겨 둔 것 |
+| `bal_identity`, `int_P_bal` | §6.1 (B3) | 균형 항등식: Q(2c) = c이면 반쪽 정사각형 = Lin_c + 2cG + G² − (P₋, P₊ 항) |
+| `far_red_bound` | §6.2 (d) | 2c 너머의 빨강 비배수: 오차항이 4g²/(1 − 2/a) 이하 |
+| `W0_bound`, `E2_bound`, `E3_bound`, `phi0_excess` | §6.2 (b), (c), (f) | 아주 작은 합, 0과 2c 근처의 P₋ 오차, Φ₀의 초과량 |
+| `H_bound` | §6.2 (e) | c = ½ − δ일 때 반쪽 빨강 결손: (1 − 2/a)(2δ − δ/a)²/2에서 결함 항을 뺀 것 |
+| `bal_core`, `prop_G_ge`, `prop_G_lt` | §6.2 | 명제 G′: J ≥ c²/(a(2a+1)) (c < ½이면 결손 추가) |
+| `far_red_small`, `hext_of_far` | §6.3, 보조정리 F | (a/2, a]의 빨강 질량이 작음, 그래서 바깥 쌍 조건 |
+| `G_core`, `J_second_order` | §6.3 | 정리 G: 크기 a에서 보조정리 S 한 번, 먼 문턱은 보조정리 R과 H, 균형점은 중간값 정리 |
+| `final_arith` | §6.3 5단계 | δ에 대한 (2a/(2a+1))(1 − 2δ)² + 16a²h′δ²의 최솟값 ≥ 1 − 1/(2a) − 1/a³ |
+| `Jmin_second_bounds`, `Jmin_second_order`, `disc_lower_second`, `Mmin_lower_second` | 정리 G 따름 | J_min의 양쪽 경계, 극한 1/2, 이산 둘째 항 하한 |
 
 ## 문서와 다른 점
 
@@ -127,6 +161,13 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `Asym/Thr4.lean` | 문턱에서의 값, 욕조 하한, λ 기법 `lam_trick` |
 | `Asym/Thr5.lean` | 조립: `Thr.core`, `Thr.many_blue`, `Thr.far`, 수치 마무리, `threshold_second_order` |
 | `Asym/Thr6.lean` | 맞는 상한 `J_shift_opt`, 문턱 부류의 최솟값 `JminThr`, `JminThr_bounds`, `JminThr_second_order`, `Jmin_upper_second` |
+| `Asym/Bal1.lean` | 정리 G (1): 정확한 분해 `J_ge_split`, 바깥 쌍을 남긴 반쪽 정사각형 `E_ge_half_ext` |
+| `Asym/Bal2.lean` | 정리 G (2): Fubini로 `∫₀^X Q`, 균형 항등식 `bal_identity`, 삼각형 하한, `far_red_bound` |
+| `Asym/Bal3.lean` | 정리 G (3): 아주 작은 합 `W0_bound`, `E2_bound`, `E3_bound`, 초과량 `phi0_excess` |
+| `Asym/Bal4.lean` | 정리 G (4): 바깥 쌍 개수 `RRe_eq`, 반쪽 빨강 결손 `H_bound` |
+| `Asym/Bal5.lean` | 정리 G (5): 조립 `bal_core`, 명제 G′ (`prop_G_ge`, `prop_G_lt`) |
+| `Asym/Bal6.lean` | 정리 G (6): 보조정리 F `far_red_small`, `hext_of_far`, 최소화 `final_arith` |
+| `Asym/Bal7.lean` | 정리 G (7): `G_core`, `J_second_order`, `Jmin_second_bounds`, `Jmin_second_order`, `disc_lower_second`, `Mmin_lower_second` |
 | `Asym/Check.lean` | `#print axioms` |
 
 ## 빌드
@@ -138,5 +179,7 @@ lake env lean Asym/Check.lean
 ```
 
 - Lean `v4.37.0-rc2`와 Mathlib `f5b7d335`를 씁니다(`lean-toolchain`, `lakefile.toml`, `lake-manifest.json`).
-- 캐시된 Mathlib 위에서 전체 컴파일은 약 4분입니다(24개 파일, 약 5600줄).
+- 캐시된 Mathlib 위에서 전체 컴파일은 약 6분입니다(31개 파일, 약 7900줄).
 - 버전을 바꾸면 deprecated 경고(`if_pos`, `push_neg` 등)가 오류로 바뀔 수 있으니 버전을 고정해서 쓰세요.
+
+**AI 사용.** 이 형식화는 AI 어시스턴트의 도움을 크게 받아 만들었습니다.

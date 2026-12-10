@@ -1,5 +1,6 @@
 import Asym.DiscMain
 import Asym.Thr6
+import Asym.Bal7
 -- continuum pieces (Lemmas C, H, R, ladder, main case analysis)
 #print axioms Asym.lemmaC
 #print axioms Asym.lemmaH
@@ -51,3 +52,25 @@ import Asym.Thr6
 #check @Asym.Mmin_ratio
 #check @Asym.Mmin_limit
 #check @Asym.Jmin_limit
+-- Theorem G: the second-order term for all colourings (balanced half-square identity)
+#print axioms Asym.J_ge_split
+#print axioms Asym.E_ge_half_ext
+#print axioms Asym.bal_identity
+#print axioms Asym.far_red_bound
+#print axioms Asym.phi0_excess
+#print axioms Asym.H_bound
+#print axioms Asym.bal_core
+#print axioms Asym.prop_G_ge
+#print axioms Asym.prop_G_lt
+#print axioms Asym.far_red_small
+#print axioms Asym.hext_of_far
+#print axioms Asym.G_core
+#print axioms Asym.J_second_order
+#print axioms Asym.Jmin_second_bounds
+#print axioms Asym.Jmin_second_order
+#print axioms Asym.disc_lower_second
+#print axioms Asym.Mmin_lower_second
+#check @Asym.J_second_order
+#check @Asym.Jmin_second_bounds
+#check @Asym.Jmin_second_order
+#check @Asym.Mmin_lower_second

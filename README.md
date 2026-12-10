@@ -4,7 +4,7 @@
 
 This repository formalises in Lean 4 + Mathlib the asymptotic theorem of `mono-axay-z-family/asymptotic/PROOF_ASYMPTOTIC.md` (the English version of the proof is the paper in `mono-axay-z-family/paper/`).
 
-**Result.** The asymptotic theorem for the discrete problem itself is machine-checked **with no assumptions**, and all constants are explicit.
+**Result.** The asymptotic theorem for the discrete problem itself is machine-checked **with no assumptions**, and all constants are explicit. Since 2026-12-10 the second-order term is verified as well, for **all** colourings (Theorem G below): M_a(n) ≥ (1 − 1/(2a) − 1/a³)·n²/(8a⁶) − 4n for every integer a ≥ 32768.
 
 ## What is proved
 
@@ -27,7 +27,30 @@ theorem Asym.Mmin_limit {ε : ℝ} (hε : 0 < ε) :
       |8 * (A:ℝ) ^ 6 * Mmin A n / (n:ℝ) ^ 2 - 1| ≤ ε
 ```
 
-**Second-order term (new, continuum model).** For colourings in which the non-multiples are coloured by a single threshold, the conjectured formula is verified up to its second-order term −1/(2a) (Proposition T of `mono-axay-z-family/asymptotic/SECOND_ORDER.md`, Proposition 9.2 of the paper; the matching upper bound is Proposition 9.1 of the paper).
+**Second-order term for all colourings (Theorem G, new).** This is `SECOND_ORDER.md` §6 of `mono-axay-z-family/asymptotic/`. The proof measures the threshold at a *balanced point* c (Q(2c) = c). At that point the half-square computation of Lemma S charges every defect exactly its linear cost, so no ladder and no reduction to threshold colourings is needed.
+
+```lean
+/-- Theorem G: every real a ≥ 32768 and every colouring: 8a²J ≥ 1 − 1/(2a) − 1/a³ -/
+theorem Asym.J_second_order (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 32768 ≤ a) :
+    1 - 1 / (2 * a) - 1 / a ^ 3 ≤ 8 * a ^ 2 * J a μ q ρ
+
+/-- both bounds for the minimum:  1 − 1/(2a) − 1/a³ ≤ 8a²·J_min ≤ 1 − 1/(2a+5) -/
+theorem Asym.Jmin_second_bounds {a : ℝ} (ha : 32768 ≤ a) :
+    1 - 1 / (2 * a) - 1 / a ^ 3 ≤ 8 * a ^ 2 * Jmin a
+      ∧ 8 * a ^ 2 * Jmin a ≤ 1 - 1 / (2 * a + 5)
+
+/-- the second-order term:  a·(1 − 8a²·J_min(a)) → 1/2 -/
+theorem Asym.Jmin_second_order :
+    Filter.Tendsto (fun a => a * (1 - 8 * a ^ 2 * Jmin a)) Filter.atTop (nhds (1 / 2))
+
+/-- discrete form: integers A ≥ 32768 and all n -/
+theorem Asym.Mmin_lower_second {A : ℕ} (hA : 32768 ≤ A) (n : ℕ) :
+    (1 - 1 / (2 * (A:ℝ)) - 1 / (A:ℝ) ^ 3) * (n:ℝ) ^ 2 / (8 * (A:ℝ) ^ 6) - 4 * n ≤ Mmin A n
+```
+
+With `Mmin_bounds` above (the upper bound n²/(8a⁶)) this gives the discrete second-order lower bound. For a ≥ 32768 it replaces the lower bound 1 − 800/a of `Mmin_bounds`.
+
+**Second-order term in the threshold class (earlier result).** For colourings in which the non-multiples are coloured by a single threshold, the conjectured formula is verified up to its second-order term −1/(2a) (Proposition T of `mono-axay-z-family/asymptotic/SECOND_ORDER.md`, Proposition 9.2 of the paper; the matching upper bound is Proposition 9.1 of the paper).
 
 ```lean
 /-- threshold predicate: the non-multiples are red on [0, B) and blue on [B, a] -/
@@ -98,6 +121,17 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `J_shift`, `J_shift_opt` | SECOND_ORDER.md §1 | The colouring with the first boundary of the multiples moved forward by δ: 8a²J ≤ (1 − 2δ)² + (8a + 16)δ², which equals 1 − 1/(2a+5) at δ = 1/(4a+10) |
 | `JminThr_bounds`, `JminThr_second_order` | SECOND_ORDER.md §2, corollary | Both bounds in the threshold class, and the limit 1/2 of the second-order term |
 | `Jmin_upper_second` | | Upper bound for the overall minimum, 8a²J_min ≤ 1 − 1/(2a+5) |
+| `J_ge_split` | SECOND_ORDER.md §6.1 (B1) | Exact splitting cost = min(RR, BB) + c·P₊ + (1 − c)·P₋, so J ≥ E_a + W₀ + W₁ |
+| `E_ge_half_ext` | §6.1 (B2) | Half-square bound of Lemma S, keeping the outer pairs on [Y, 2Y] |
+| `bal_identity`, `int_P_bal` | §6.1 (B3) | Balanced identity: if Q(2c) = c, the half square equals Lin_c + 2cG + G² − (P₋, P₊ terms) |
+| `far_red_bound` | §6.2 (d) | Red non-multiples beyond 2c: the error terms are at most 4g²/(1 − 2/a) |
+| `W0_bound`, `E2_bound`, `E3_bound`, `phi0_excess` | §6.2 (b), (c), (f) | Tiny sums, the P₋ errors near 0 and 2c, the excess of Φ₀ |
+| `H_bound` | §6.2 (e) | Half-red deficit for c = ½ − δ: (1 − 2/a)(2δ − δ/a)²/2 minus defect terms |
+| `bal_core`, `prop_G_ge`, `prop_G_lt` | §6.2 | Proposition G′: J ≥ c²/(a(2a+1)) (+ the deficit if c < ½) |
+| `far_red_small`, `hext_of_far` | §6.3, Lemma F | Little red mass on (a/2, a], hence the condition on the outer pairs |
+| `G_core`, `J_second_order` | §6.3 | Theorem G: Lemma S once at scale a, Lemmas R and H for far thresholds, the balanced point by the intermediate value theorem |
+| `final_arith` | §6.3 step 5 | min over δ of (2a/(2a+1))(1 − 2δ)² + 16a²h′δ² ≥ 1 − 1/(2a) − 1/a³ |
+| `Jmin_second_bounds`, `Jmin_second_order`, `disc_lower_second`, `Mmin_lower_second` | Theorem G, corollaries | Both bounds for J_min, the limit 1/2, the discrete second-order bound |
 
 ## Differences from the document
 
@@ -129,6 +163,13 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `Asym/Thr4.lean` | Values at a threshold, the bathtub bound, the λ trick `lam_trick` |
 | `Asym/Thr5.lean` | Assembly: `Thr.core`, `Thr.many_blue`, `Thr.far`, numerical endgame, `threshold_second_order` |
 | `Asym/Thr6.lean` | Matching upper bound `J_shift_opt`, minimum over the threshold class `JminThr`, `JminThr_bounds`, `JminThr_second_order`, `Jmin_upper_second` |
+| `Asym/Bal1.lean` | Theorem G (1): exact splitting `J_ge_split`, half square with outer pairs `E_ge_half_ext` |
+| `Asym/Bal2.lean` | Theorem G (2): `∫₀^X Q` by Fubini, the balanced identity `bal_identity`, triangle bounds, `far_red_bound` |
+| `Asym/Bal3.lean` | Theorem G (3): tiny sums `W0_bound`, `E2_bound`, `E3_bound`, the excess `phi0_excess` |
+| `Asym/Bal4.lean` | Theorem G (4): outer-pair counts `RRe_eq`, the half-red deficit `H_bound` |
+| `Asym/Bal5.lean` | Theorem G (5): assembly `bal_core`, Proposition G′ (`prop_G_ge`, `prop_G_lt`) |
+| `Asym/Bal6.lean` | Theorem G (6): Lemma F `far_red_small`, `hext_of_far`, the minimisation `final_arith` |
+| `Asym/Bal7.lean` | Theorem G (7): `G_core`, `J_second_order`, `Jmin_second_bounds`, `Jmin_second_order`, `disc_lower_second`, `Mmin_lower_second` |
 | `Asym/Check.lean` | `#print axioms` |
 
 ## Build
@@ -140,5 +181,7 @@ lake env lean Asym/Check.lean
 ```
 
 - Uses Lean `v4.37.0-rc2` and Mathlib `f5b7d335` (`lean-toolchain`, `lakefile.toml`, `lake-manifest.json`).
-- A full compile on top of a cached Mathlib takes about 4 minutes (24 files, about 5600 lines).
+- A full compile on top of a cached Mathlib takes about 6 minutes (31 files, about 7900 lines).
 - Other versions may turn deprecation warnings (`if_pos`, `push_neg`, etc.) into errors, so keep the versions pinned.
+
+**AI assistance.** This formalisation was developed with substantial help from an AI assistant.
