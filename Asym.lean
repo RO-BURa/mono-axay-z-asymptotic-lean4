@@ -45,3 +45,5 @@ import Asym.Bal21
 import Asym.Bal22
 import Asym.Bal23
 import Asym.Bal24
+import Asym.DiscRev
+import Asym.DiscStar

@@ -4,7 +4,7 @@
 
 This repository formalises in Lean 4 + Mathlib the asymptotic theorem of `mono-axay-z-family/asymptotic/PROOF_ASYMPTOTIC.md` (the English version of the proof is the paper in `mono-axay-z-family/paper/`).
 
-**Result.** The asymptotic theorem for the discrete problem itself is machine-checked **with no assumptions**, and all constants are explicit. Since 2026-12-11 the **exact value** is verified as well (Theorem G4 below): for every real a ≥ 64 the continuum minimum is J_min(a) = a/(8a³ + 4a² − 2a + 1), and M_a(n) ≥ n²/(a³(8a³ + 4a² − 2a + 1)) − 4n for every integer a ≥ 64. The first version of this proof needed a ≥ 32768; the threshold was then lowered to 128 (`Bal17`–`Bal21`) and to 64 (`Bal22`–`Bal24`). The second- and third-order terms (Theorems G and G3) are intermediate steps.
+**Result.** The asymptotic theorem for the discrete problem itself is machine-checked **with no assumptions**, and all constants are explicit. Since 2026-12-11 the **exact value** is verified as well (Theorem G4 below): for every real a ≥ 64 the continuum minimum is J_min(a) = a/(8a³ + 4a² − 2a + 1), and n²/(a³D(a)) − 4n ≤ M_a(n) ≤ n²/(a³D(a)) + 7n for every integer a ≥ 64, where D(a) = 8a³ + 4a² − 2a + 1 and the upper bound holds for every integer a ≥ 2. So the conjecture M_a(n) = n²/(a³D(a)) + O(n) is verified for every a ≥ 64, in both directions. The first version of this proof needed a ≥ 32768; the threshold was then lowered to 128 (`Bal17`–`Bal21`) and to 64 (`Bal22`–`Bal24`). The second- and third-order terms (Theorems G and G3) are intermediate steps.
 
 ## What is proved
 
@@ -75,7 +75,25 @@ theorem Asym.lemmaH3 (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 1 ≤ a) {
 
 At a balanced point c (Q(2c) = c) the blue mass below c equals the red mass of [c, 2c], so β(c) ≤ (c + 2)/a in either position of c relative to b. Lemma F₃ (`far_red_small3`, `hext_of_far3`) uses this to bound the far red mass by 9 for c ∈ [9/25, 1/2]; `RR_ge_half` counts the pairs in the second half of a block; `prop_G3_crude2` and `crude_arith2` keep the absorption terms (c/3)B(c/2) + c·g in the crude form. `G_core7` splits at b ≥ 13/2, b < 9/(2a), 9/(2a) ≤ b ≤ 1/2 − 6/a and the main case, and `Bal24` gives `Jmin_exact_64`, `Mmin_lower_exact_64` and Theorems G and G3 for a ≥ 64 (`J_second_order_64`, `J_third_order_64`, `Mmin_lower_second_64`, `Mmin_lower_third_64`).
 
-The upper bound is `J_star_opt`: multiples red on [0, 4a³/D) ∪ [a(1 − 1/D), a] (`muT`), non-multiples red on [0, (4a³ + 2a²)/D), large sums red; then J ≤ a/D (a ≥ 2). Together with the symbolic upper bound of the main repository this gives M_a(n) = n²/(a³D(a)) + O(n) for every integer a ≥ 64.
+The continuum upper bound is `J_star_opt`: multiples red on [0, 4a³/D) ∪ [a(1 − 1/D), a] (`muT`), non-multiples red on [0, (4a³ + 2a²)/D), large sums red; then J ≤ a/D (a ≥ 2).
+
+**Discrete upper bound** (`DiscRev`, `DiscStar`; `SECOND_ORDER.md` §8.6). For m = Dt the thresholds of g* fall exactly on block ends, so the colouring `colStar` (multiples A k red for k ≤ 4A²t or k > (D − 1)t, the other integers of block k red for k ≤ (4A² + 2A)t) has g* as its step colouring, except on the block ends. `J` does not see countable sets (`J_congr_ctbl`), and Lemma 0 in the other direction (`disc_reduction_rev`: #mono ≤ m²J + 4A²m) gives the count for n = A²Dt; for other n we round up, or use the first-half colouring when n ≤ 4A²D.
+
+```lean
+/-- Lemma 0, the other direction (n = A²m, step colouring of col) -/
+theorem Asym.disc_reduction_rev (hA : 1 ≤ A) (hm : 1 ≤ m) (col : ℕ → Bool) :
+    (monoTriples A (A * A * m) col : ℝ)
+      ≤ (m:ℝ) ^ 2 * J A (muS A m col) (qS A m col) (rhoS A m col) + 4 * ((A:ℝ) ^ 2 * m)
+
+/-- the discrete upper bound, every integer A ≥ 2 -/
+theorem Asym.Mmin_upper_exact {A : ℕ} (hA : 2 ≤ A) (n : ℕ) :
+    (Mmin A n : ℝ) ≤ (n:ℝ) ^ 2 / ((A:ℝ) ^ 3 * Dst A) + 7 * n
+
+/-- the conjecture for every integer A ≥ 64 -/
+theorem Asym.Mmin_exact_64 {A : ℕ} (hA : 64 ≤ A) (n : ℕ) :
+    (n:ℝ) ^ 2 / ((A:ℝ) ^ 3 * Dst A) - 4 * n ≤ Mmin A n
+      ∧ (Mmin A n : ℝ) ≤ (n:ℝ) ^ 2 / ((A:ℝ) ^ 3 * Dst A) + 7 * n
+```
 
 **Third-order term (Theorem G3).** This is `SECOND_ORDER.md` §7 of `mono-axay-z-family/asymptotic/`. At a balanced point the red mass above c equals the blue mass below c; the blue multiples needed for the second-order term therefore force red mass above c, and its linear cost is the third-order term. The matching upper bound comes from a colouring with two thresholds (multiples red on [0, A), non-multiples red on [0, B), large sums red).
 
@@ -237,6 +255,11 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `caseB_lt_arith3`, `caseC_arith3` | §8.9 | The arithmetic of cases B and C for a ≥ 64 |
 | `G_core7`, `J_exact_64` | §8.9 | Theorem G4 for a ≥ 64 |
 | `Jmin_exact_64`, `Jmin_exact_64'`, `disc_lower_exact_64`, `Mmin_lower_exact_64`, `J_third_order_64`, `J_second_order_64`, `Mmin_lower_third_64`, `Mmin_lower_second_64` | §8.9 | J_min = a/D, the discrete form, and Theorems G and G3 for a ≥ 64 |
+| `J_congr_ctbl` | §8.6 | J is unchanged if μ, q change on a countable set and ρ only on ω ≤ 1 |
+| `term1_rev`, `term2_rev`, `disc_reduction_rev` | §1.3, §8.6 | Lemma 0 in the other direction: #mono ≤ m²J + 4A²m |
+| `colThr`, `muS_colThr`, `qS_colThr`, `rhoS_colThr`, `J_colThr` | §8.6 | Colourings with thresholds at block ends: their step colouring is a threshold triple |
+| `colStar`, `J_colStar`, `mono_colStar` | §8.6 | The discrete g* (m = Dt): J ≤ a/D, #mono ≤ n²/(A³D) + 4n for n = A²Dt |
+| `Mmin_upper_exact`, `Mmin_exact_64` | §8.6 | M_A(n) ≤ n²/(A³D) + 7n for A ≥ 2; both bounds for A ≥ 64 |
 
 ## Differences from the document
 
@@ -292,6 +315,8 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `Asym/Bal22.lean` | Theorem G4 for a ≥ 64 (1): Lemma H₃ `lemmaH3`, Lemma F₃ (`far_red_small3`, `hext_of_far3`), `RR_ge_half`, `prop_G3_crude2`, `crude_arith2`, `caseB_lt_arith3`, `caseC_arith3` |
 | `Asym/Bal23.lean` | Theorem G4 for a ≥ 64 (2): `G_core7`, `J_exact_64` |
 | `Asym/Bal24.lean` | Theorem G4 for a ≥ 64 (3): `Jmin_exact_64`, `disc_lower_exact_64`, `Mmin_lower_exact_64`; Theorems G and G3 for a ≥ 64 |
+| `Asym/DiscRev.lean` | Discrete upper bound (1): `J_congr_ctbl`, `term1_rev`, `term2_rev`, `disc_reduction_rev` |
+| `Asym/DiscStar.lean` | Discrete upper bound (2): `colThr`, the discrete g* `colStar`, `Mmin_upper_exact`, `Mmin_exact_64` |
 | `Asym/Check.lean` | `#print axioms` |
 
 ## Build
@@ -303,7 +328,7 @@ lake env lean Asym/Check.lean
 ```
 
 - Uses Lean `v4.37.0-rc2` and Mathlib `f5b7d335` (`lean-toolchain`, `lakefile.toml`, `lake-manifest.json`).
-- A full compile on top of a cached Mathlib takes about 10 minutes (48 files, about 14300 lines).
+- A full compile on top of a cached Mathlib takes about 10 minutes (50 files, about 15000 lines).
 - Other versions may turn deprecation warnings (`if_pos`, `push_neg`, etc.) into errors, so keep the versions pinned.
 
 **AI assistance.** This formalisation was developed with substantial help from an AI assistant.

@@ -4,7 +4,7 @@
 
 `mono-axay-z-family/asymptotic/PROOF_ASYMPTOTIC.md`의 점근 정리를 Lean 4 + Mathlib으로 옮긴 저장소입니다(영어판 증명은 `mono-axay-z-family/paper/`의 논문).
 
-**결과.** 이산 문제 그대로의 점근 정리가 **가정 없이** 기계 검증됩니다. 상수도 모두 명시돼 있어요. 2026-12-11부터는 **정확한 값**도 검증됩니다(아래 정리 G4): 모든 실수 a ≥ 64에서 연속 모델의 최솟값이 J_min(a) = a/(8a³ + 4a² − 2a + 1)이고, 모든 정수 a ≥ 64에서 M_a(n) ≥ n²/(a³(8a³ + 4a² − 2a + 1)) − 4n입니다. 이 증명의 처음 판은 a ≥ 32768이 필요했고, 그 뒤 문턱을 128로(`Bal17`–`Bal21`), 다시 64로 내렸습니다(`Bal22`–`Bal24`). 둘째 항과 셋째 항(정리 G, G3)은 그 중간 단계입니다.
+**결과.** 이산 문제 그대로의 점근 정리가 **가정 없이** 기계 검증됩니다. 상수도 모두 명시돼 있어요. 2026-12-11부터는 **정확한 값**도 검증됩니다(아래 정리 G4): 모든 실수 a ≥ 64에서 연속 모델의 최솟값이 J_min(a) = a/(8a³ + 4a² − 2a + 1)이고, 모든 정수 a ≥ 64에서 n²/(a³D(a)) − 4n ≤ M_a(n) ≤ n²/(a³D(a)) + 7n입니다(D(a) = 8a³ + 4a² − 2a + 1, 상한은 모든 정수 a ≥ 2). 그래서 a ≥ 64에서 추측 M_a(n) = n²/(a³D(a)) + O(n)이 양쪽 모두 검증됩니다. 이 증명의 처음 판은 a ≥ 32768이 필요했고, 그 뒤 문턱을 128로(`Bal17`–`Bal21`), 다시 64로 내렸습니다(`Bal22`–`Bal24`). 둘째 항과 셋째 항(정리 G, G3)은 그 중간 단계입니다.
 
 ## 증명된 것
 
@@ -75,7 +75,25 @@ theorem Asym.lemmaH3 (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 1 ≤ a) {
 
 균형점 c(Q(2c) = c)에서는 c 아래의 파랑 질량이 [c, 2c]의 빨강 질량과 같아서, c가 b의 어느 쪽에 있든 β(c) ≤ (c + 2)/a입니다. 보조정리 F₃(`far_red_small3`, `hext_of_far3`)는 이것으로 c ∈ [9/25, 1/2]에서 먼 빨강을 9 이하로 묶습니다. `RR_ge_half`는 블록의 둘째 절반에 있는 쌍을 세고, `prop_G3_crude2`와 `crude_arith2`는 거친 꼴에서 흡수 항 (c/3)B(c/2) + c·g를 남깁니다. `G_core7`은 b ≥ 13/2, b < 9/(2a), 9/(2a) ≤ b ≤ 1/2 − 6/a, 주 경우로 나누고, `Bal24`가 `Jmin_exact_64`, `Mmin_lower_exact_64`와 a ≥ 64의 정리 G, G3(`J_second_order_64`, `J_third_order_64`, `Mmin_lower_second_64`, `Mmin_lower_third_64`)을 줍니다.
 
-상한은 `J_star_opt`입니다. 배수는 [0, 4a³/D) ∪ [a(1 − 1/D), a]에서(`muT`), 배수가 아닌 수는 [0, (4a³ + 2a²)/D)에서 빨강, 큰 합은 빨강으로 칠하면 J ≤ a/D입니다(a ≥ 2). 본 저장소의 기호 계산 상한과 합치면 모든 정수 a ≥ 64에서 M_a(n) = n²/(a³D(a)) + O(n)입니다.
+연속 상한은 `J_star_opt`입니다. 배수는 [0, 4a³/D) ∪ [a(1 − 1/D), a]에서(`muT`), 배수가 아닌 수는 [0, (4a³ + 2a²)/D)에서 빨강, 큰 합은 빨강으로 칠하면 J ≤ a/D입니다(a ≥ 2).
+
+**이산 상한** (`DiscRev`, `DiscStar`; `SECOND_ORDER.md` §8.6). m = Dt이면 g*의 문턱이 정확히 블록 끝에 놓입니다. 그래서 색칠 `colStar`(배수 A k는 k ≤ 4A²t 또는 k > (D − 1)t일 때, 블록 k의 나머지 수는 k ≤ (4A² + 2A)t일 때 빨강)의 계단 색칠은 블록 끝을 빼면 g*입니다. J는 가산 집합을 보지 못하고(`J_congr_ctbl`), 보조정리 0의 반대 방향(`disc_reduction_rev`: #단색 해 ≤ m²J + 4A²m)이 n = A²Dt의 개수를 줍니다. 다른 n은 위로 올리고, n ≤ 4A²D이면 앞 절반 색칠을 씁니다.
+
+```lean
+/-- 보조정리 0의 반대 방향 (n = A²m, col의 계단 색칠) -/
+theorem Asym.disc_reduction_rev (hA : 1 ≤ A) (hm : 1 ≤ m) (col : ℕ → Bool) :
+    (monoTriples A (A * A * m) col : ℝ)
+      ≤ (m:ℝ) ^ 2 * J A (muS A m col) (qS A m col) (rhoS A m col) + 4 * ((A:ℝ) ^ 2 * m)
+
+/-- 이산 상한, 모든 정수 A ≥ 2 -/
+theorem Asym.Mmin_upper_exact {A : ℕ} (hA : 2 ≤ A) (n : ℕ) :
+    (Mmin A n : ℝ) ≤ (n:ℝ) ^ 2 / ((A:ℝ) ^ 3 * Dst A) + 7 * n
+
+/-- 모든 정수 A ≥ 64에서의 추측 -/
+theorem Asym.Mmin_exact_64 {A : ℕ} (hA : 64 ≤ A) (n : ℕ) :
+    (n:ℝ) ^ 2 / ((A:ℝ) ^ 3 * Dst A) - 4 * n ≤ Mmin A n
+      ∧ (Mmin A n : ℝ) ≤ (n:ℝ) ^ 2 / ((A:ℝ) ^ 3 * Dst A) + 7 * n
+```
 
 **셋째 항 (정리 G3).** `mono-axay-z-family/asymptotic/`의 `SECOND_ORDER.md` §7입니다. 균형점에서는 c 위의 빨강 질량이 c 아래의 파랑 질량과 같습니다. 그래서 둘째 항에 필요한 c 아래의 파랑 배수가 c 위로 빨강을 밀어내고, 그 일차 비용이 셋째 항입니다. 맞는 상한은 두 문턱을 가진 색칠(배수는 [0, A), 배수가 아닌 수는 [0, B)에서 빨강, 큰 합은 빨강)에서 옵니다.
 
@@ -235,6 +253,11 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `caseB_lt_arith3`, `caseC_arith3` | §8.9 | a ≥ 64의 경우 B, C 산수 |
 | `G_core7`, `J_exact_64` | §8.9 | a ≥ 64의 정리 G4 |
 | `Jmin_exact_64`, `Jmin_exact_64'`, `disc_lower_exact_64`, `Mmin_lower_exact_64`, `J_third_order_64`, `J_second_order_64`, `Mmin_lower_third_64`, `Mmin_lower_second_64` | §8.9 | a ≥ 64에서 J_min = a/D, 이산판, 정리 G, G3 |
+| `J_congr_ctbl` | §8.6 | μ, q를 가산 집합에서, ρ를 ω ≤ 1에서만 바꾸면 J는 그대로 |
+| `term1_rev`, `term2_rev`, `disc_reduction_rev` | §1.3, §8.6 | 보조정리 0의 반대 방향: #단색 해 ≤ m²J + 4A²m |
+| `colThr`, `muS_colThr`, `qS_colThr`, `rhoS_colThr`, `J_colThr` | §8.6 | 문턱이 블록 끝에 있는 색칠: 계단 색칠이 문턱 삼중쌍 |
+| `colStar`, `J_colStar`, `mono_colStar` | §8.6 | 이산 g*(m = Dt): J ≤ a/D, n = A²Dt에서 #단색 해 ≤ n²/(A³D) + 4n |
+| `Mmin_upper_exact`, `Mmin_exact_64` | §8.6 | A ≥ 2에서 M_A(n) ≤ n²/(A³D) + 7n, A ≥ 64에서 양쪽 경계 |
 
 ## 문서와 다른 점
 
@@ -290,6 +313,8 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `Asym/Bal22.lean` | a ≥ 64의 정리 G4 (1): 보조정리 H₃ `lemmaH3`, 보조정리 F₃(`far_red_small3`, `hext_of_far3`), `RR_ge_half`, `prop_G3_crude2`, `crude_arith2`, `caseB_lt_arith3`, `caseC_arith3` |
 | `Asym/Bal23.lean` | a ≥ 64의 정리 G4 (2): `G_core7`, `J_exact_64` |
 | `Asym/Bal24.lean` | a ≥ 64의 정리 G4 (3): `Jmin_exact_64`, `disc_lower_exact_64`, `Mmin_lower_exact_64`, a ≥ 64의 정리 G, G3 |
+| `Asym/DiscRev.lean` | 이산 상한 (1): `J_congr_ctbl`, `term1_rev`, `term2_rev`, `disc_reduction_rev` |
+| `Asym/DiscStar.lean` | 이산 상한 (2): `colThr`, 이산 g* `colStar`, `Mmin_upper_exact`, `Mmin_exact_64` |
 | `Asym/Check.lean` | `#print axioms` |
 
 ## 빌드
@@ -301,7 +326,7 @@ lake env lean Asym/Check.lean
 ```
 
 - Lean `v4.37.0-rc2`와 Mathlib `f5b7d335`를 씁니다(`lean-toolchain`, `lakefile.toml`, `lake-manifest.json`).
-- 캐시된 Mathlib 위에서 전체 컴파일은 약 10분입니다(48개 파일, 약 14300줄).
+- 캐시된 Mathlib 위에서 전체 컴파일은 약 10분입니다(50개 파일, 약 15000줄).
 - 버전을 바꾸면 deprecated 경고(`if_pos`, `push_neg` 등)가 오류로 바뀔 수 있으니 버전을 고정해서 쓰세요.
 
 **AI 사용.** 이 형식화는 AI 어시스턴트의 도움을 크게 받아 만들었습니다.

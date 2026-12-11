@@ -1,6 +1,7 @@
 import Asym.DiscMain
 import Asym.Thr6
 import Asym.Bal24
+import Asym.DiscStar
 -- continuum pieces (Lemmas C, H, R, ladder, main case analysis)
 #print axioms Asym.lemmaC
 #print axioms Asym.lemmaH
@@ -181,3 +182,16 @@ import Asym.Bal24
 #check @Asym.Mmin_lower_exact_64
 #check @Asym.J_third_order_64
 #check @Asym.J_second_order_64
+-- the discrete upper bound for the exact constant (the reverse comparison, the discrete g*)
+#print axioms Asym.J_congr_ctbl
+#print axioms Asym.term1_rev
+#print axioms Asym.term2_rev
+#print axioms Asym.disc_reduction_rev
+#print axioms Asym.J_colThr
+#print axioms Asym.J_colStar
+#print axioms Asym.mono_colStar
+#print axioms Asym.Mmin_upper_exact
+#print axioms Asym.Mmin_exact_64
+#check @Asym.disc_reduction_rev
+#check @Asym.Mmin_upper_exact
+#check @Asym.Mmin_exact_64
