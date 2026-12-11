@@ -1,5 +1,5 @@
 /-
-  Asym.Gap.Case3b — case 3 of proof_a5_127_v2.md (§6 continuity, §7, §10.1):
+  Asym.Gap.Case3b — case 3 of proof_a5_127.md (§6 continuity, §7, §10.1):
   the bound on `M = μ(y/4)`, the positive-sign case, and the closing of case 3.
   Written with AI Assistant (2026-12-11).
 -/

@@ -1,5 +1,5 @@
 /-
-  Asym.Gap.Case4b — case 4b of proof_a5_127_v2.md (§7, §10.2): the last zero `y` lies
+  Asym.Gap.Case4b — case 4b of proof_a5_127.md (§7, §10.2): the last zero `y` lies
   below `ε²` and `ρ = P(ε²) < ε²/3`. The inner bound is done by the same dual argument as
   case 3 (no rearrangement): `F ≥ (ε² − ρ)²/((a+1)(2a−1)) + 4aρ'²/(2a+1) ≥ F*`.
   Written with AI Assistant (2026-12-11).

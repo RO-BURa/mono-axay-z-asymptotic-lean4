@@ -1,5 +1,5 @@
 /-
-  Asym.Gap.Blueprint — the top level of the proof of `F ≥ F*` (proof_a5_127_v2.md, §2.3–§4),
+  Asym.Gap.Blueprint — the top level of the proof of `F ≥ F*` (proof_a5_127.md, §2.3–§4),
   with the remaining pieces as named hypotheses. Written with AI Assistant (2026-12-11).
 
   Proved here: from a minimiser satisfying the first-order conditions and the three case

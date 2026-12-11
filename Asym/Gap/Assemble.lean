@@ -1,5 +1,5 @@
 /-
-  Asym.Gap.Assemble — the cases put together (proof_a5_127_v2.md §8).
+  Asym.Gap.Assemble — the cases put together (proof_a5_127.md §8).
   For every real `a ≥ 5`, two analytic statements (a minimiser exists, every minimiser satisfies
   the first-order conditions almost everywhere) give `F ≥ F*` for every relaxed colouring, hence
   the discrete lower bound. The penalty inequality is proved in `PenId`. With the unconditional result for `a ≥ 64`

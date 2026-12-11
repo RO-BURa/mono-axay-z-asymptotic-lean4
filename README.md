@@ -6,7 +6,7 @@ This repository formalises in Lean 4 + Mathlib the asymptotic theorem of `mono-a
 
 **Result.** The asymptotic theorem for the discrete problem itself is machine-checked **with no assumptions**, and all constants are explicit. Since 2026-12-11 the **exact value** is verified as well (Theorem G4 below): for every real a ≥ 64 the continuum minimum is J_min(a) = a/(8a³ + 4a² − 2a + 1), and n²/(a³D(a)) − 4n ≤ M_a(n) ≤ n²/(a³D(a)) + 7n for every integer a ≥ 64, where D(a) = 8a³ + 4a² − 2a + 1 and the upper bound holds for every integer a ≥ 2. So the conjecture M_a(n) = n²/(a³D(a)) + O(n) is verified for every a ≥ 64, in both directions. The first version of this proof needed a ≥ 32768; the threshold was then lowered to 128 (`Bal17`–`Bal21`) and to 64 (`Bal22`–`Bal24`). The second- and third-order terms (Theorems G and G3) are intermediate steps.
 
-## Version 2.3 (2026-12-12): every a ≥ 1
+## Version 2.4 (2026-12-12): every a ≥ 1
 
 The conjecture is now verified for **every integer a ≥ 1** in one statement (file `Asym/Gap/AllGe1.lean`):
 
@@ -35,7 +35,7 @@ theorem Asym.mono_axay_z_all {A : ℕ} (hA : 1 ≤ A) (n : ℕ) :
 | upper, a ≥ 2 | `Asym.Mmin_upper_exact` | `Asym/DiscStar.lean` |
 
 Build: `lake build Asym.Gap.AllGe1` (the a = 4 kernel certificates take about 13–20 minutes and 6 GB each). Details are in `README_ALL.md`.
-The rest of this README describes version 1 (a ≥ 64 and a → ∞) and is unchanged.
+The rest of this README describes the part for a ≥ 64 and a → ∞.
 
 ## What is proved
 

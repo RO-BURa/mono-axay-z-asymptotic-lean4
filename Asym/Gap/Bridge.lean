@@ -6,7 +6,7 @@
     cost = (ω + C(ω))/4 + h(ω)·P(ω)/2,
   where `P(ω) = ∫₀^ω G` and `C(ω) = ∫₀^ω G(ξ)G(ω−ξ)`.  Hence
     J = a²/8 + (1/4)∫₀^a C + (1/2)∫₀^a h·P.
-  In the units `s = ξ/a²` of proof_a5_127_v2.md this is `J = (a⁴/4)·F`.
+  In the units `s = ξ/a²` of proof_a5_127.md this is `J = (a⁴/4)·F`.
 -/
 import Asym.Ident
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -198,7 +198,7 @@ theorem int_Cpm (hr : Col r) {a : ℝ} (ha : 0 ≤ a) :
           abs_mul_le_one (Gpm_abs hr p.2) (Gpz_abs hr (p.1 - p.2)))
 
 /-- **the P-form of `J`** (ξ-units). In the units `s = ξ/a²` this reads `J = (a⁴/4)·F` with
-  `F = ε²/2 + ∫₀^ε G(s)P(ε−s) + 2∫₀^ε g0(at)P(t)` of proof_a5_127_v2.md, §1. -/
+  `F = ε²/2 + ∫₀^ε G(s)P(ε−s) + 2∫₀^ε g0(at)P(t)` of proof_a5_127.md, §1. -/
 theorem J_Pform (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 1 ≤ a) :
     J a μ q ρ = a ^ 2 / 8 + (1 / 4) * (∫ ξ in (0:ℝ)..a, Gpm (rd a μ q) ξ * Ppm (rd a μ q) (a - ξ))
       + (1 / 2) * ∫ ω in (0:ℝ)..a, hpm a μ ρ ω * Ppm (rd a μ q) ω := by

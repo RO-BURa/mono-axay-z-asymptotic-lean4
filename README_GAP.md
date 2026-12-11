@@ -33,7 +33,7 @@ theorem Asym.Mmin_asymptotic_ge3 {A : ℕ} (hA : 3 ≤ A) (n : ℕ) :
 - `PenId`: 벌점 부등식 (Pen1 + P3 ≤ F, 모든 a ≥ 1).
 - `FOC`: 모든 최소자가 거의 모든 곳에서 1계 조건을 만족 (a > 1). F 를 이차형식으로 펼치고 −sign 방향으로 밀어 1차 항이 음수가 되는 모순.
 - `Exist`: F 의 최소자 존재 (a ≥ 1). 원시함수에 대해 |F g − F g'| ≤ 8D, 1-립시츠 원시함수 집합의 콤팩트성 (아르첼라–아스콜리).
-- `Assemble`, `Assemble_v2`, `Final`: 조립. `AllGe3`: a = 3, 4 와 합친 최종 정리.
+- `Assemble`, `AssembleFOC`, `Final`: 조립. `AllGe3`: a = 3, 4 와 합친 최종 정리.
 
 ## 빌드
 

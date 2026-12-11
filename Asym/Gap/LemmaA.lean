@@ -1,5 +1,5 @@
 /-
-  Asym.Gap.LemmaA — Lemma A of proof_a5_127_v2.md §3 (report §8.15):
+  Asym.Gap.LemmaA — Lemma A of proof_a5_127.md §3 (report §8.15):
   switching g1 to +1 on (Y, ε] does not increase F, when the tail of g0 is −1 there.
   General tools: Lipschitz primitives, ∫₀ᶜ(∫₀ᵗ f) = ∫₀ᶜ (c − s) f(s), and the convolution symmetry
   ∫₀ᶜ f₁(s) F₂(c − s) ds = ∫₀ᶜ f₂(s) F₁(c − s) ds.

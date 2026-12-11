@@ -1,5 +1,5 @@
 /-
-  Asym.Gap.LemmaB — Lemma B of proof_a5_127_v2.md §3 (report §8.15):
+  Asym.Gap.LemmaB — Lemma B of proof_a5_127.md §3 (report §8.15):
   comparison with the colouring whose `g0` is `+1` on `(Y, ε]`.
   F(g) ≥ F(g_b) − 2∫₀^ε δ(s) (P(s/a) − Δ₀(ε − s))₊ ds,  δ = G_b − G,  Δ₀(z) = z − P_b(z).
   Written with AI Assistant (2026-12-11).
@@ -223,7 +223,7 @@ lemma max_sub_max {p d : ℝ} (hd : 0 ≤ d) : max p 0 - max (p - d) 0 = min (ma
     · rw [max_eq_right (by linarith : p - d ≤ 0), min_eq_left h2]; ring
     · rw [max_eq_left (by linarith : 0 ≤ p - d), min_eq_right h2]; ring
 
-/-- **Φ_Y lower bound** (proof_a5_127_v2 §3 Corollary): with `g1 = +1` on `(Y, ε]`,
+/-- **Φ_Y lower bound** (proof_a5_127 §3 Corollary): with `g1 = +1` on `(Y, ε]`,
 the tail `g0 = −1` there, `ε² ≤ Y ≤ ε/2` and the penalty inequality,
 F ≥ ∫₀^Y 2(Y − s − P(Y) + P(s))(1 − Gσ) + 2∫₀^{Y/a}|P|(1 + g0(at)σ)
       + 4∫_{Y/a}^{ε²} min(P₊(t), Δ₀(ε − at)),  Δ₀(z) = min(z,Y) − P(min(z,Y)). -/

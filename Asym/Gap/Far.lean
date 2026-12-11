@@ -1,5 +1,5 @@
 /-
-  Asym.Gap.Far — case 1 of proof_a5_127_v2.md (§5, the far case y ≥ ε/2),
+  Asym.Gap.Far — case 1 of proof_a5_127.md (§5, the far case y ≥ ε/2),
   proved from the penalty inequality `Pen1 + P3 ≤ F` (a consequence of the
   penalty identity of §2.1, kept here as the hypothesis `PenLower`).
   Written with AI Assistant (2026-12-11).

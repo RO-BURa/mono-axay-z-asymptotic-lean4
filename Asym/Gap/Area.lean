@@ -1,5 +1,5 @@
 /-
-  Asym.Gap.Area — the area identity of proof_a5_127_v2.md, §2.2:
+  Asym.Gap.Area — the area identity of proof_a5_127.md, §2.2:
     |P(s)| = ∫₀ˢ sign(P)·G,   equivalently   ∫₀ˢ (1 − G·sign P) = s − |P(s)|.
   Written with AI Assistant (2026-12-11).
 -/

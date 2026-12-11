@@ -1,10 +1,10 @@
 /-
   Asym.Gap.Final — the discrete lower bound for every integer `a ≥ 5`, with no hypotheses.
-  Combines `Assemble_v2` (cases, penalty inequality, first-order conditions) with `Exist`
+  Combines `AssembleFOC` (cases, penalty inequality, first-order conditions) with `Exist`
   (existence of a minimiser) and, for `a ≥ 64`, the result of `Asym.Bal24`.
   Written with AI Assistant (2026-12-11).
 -/
-import Asym.Gap.Assemble_v2
+import Asym.Gap.AssembleFOC
 import Asym.Gap.Exist
 
 noncomputable section
@@ -18,6 +18,6 @@ theorem Mmin_lower_ge5_final {A : ℕ} (hA : 5 ≤ A) (n : ℕ) :
   have hA1 : (1:ℝ) ≤ A := by
     have : (5:ℝ) ≤ A := by exact_mod_cast hA
     linarith
-  exact Mmin_lower_ge5_v2 hA (fun _ => Rel.exists_isMin hA1) n
+  exact Mmin_lower_ge5_foc hA (fun _ => Rel.exists_isMin hA1) n
 
 end Asym

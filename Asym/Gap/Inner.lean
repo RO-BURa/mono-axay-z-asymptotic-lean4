@@ -1,5 +1,5 @@
 /-
-  Asym.Gap.Inner — the inner one-dimensional problem (proof_a5_127_v2.md §9, §10.1).
+  Asym.Gap.Inner — the inner one-dimensional problem (proof_a5_127.md §9, §10.1).
   * the first term of Φ_Y in closed form (§9);
   * the case-3 inner bound  Y² − 4∫₀^Y P₋ + (2/a)∫₀^Y s (G₀ − G)₊ ≥ Y²/((a+1)(2a−1))  when P(Y) = 0,
     proved by a direct duality argument (no rearrangement needed).

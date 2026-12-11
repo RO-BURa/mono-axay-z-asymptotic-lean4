@@ -1,5 +1,5 @@
 /-
-  Asym.Gap.PenId — the penalty inequality `Pen1 + P3 ≤ F` (proof_a5_127_v2.md §2.1,
+  Asym.Gap.PenId — the penalty inequality `Pen1 + P3 ≤ F` (proof_a5_127.md §2.1,
   report 8.11), proved with the verification function `W` along the path
   `s ↦ (P(s), P(ε − s))` and the fundamental theorem of calculus for absolutely continuous
   functions. This removes the hypothesis `PenLower` for every real `a ≥ 1`.

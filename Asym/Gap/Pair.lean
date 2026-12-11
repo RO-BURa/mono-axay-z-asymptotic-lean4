@@ -1,5 +1,5 @@
 /-
-  Asym.Gap.Pair — the pairing lemma (proof_a5_127_v2.md §6) and case 2,
+  Asym.Gap.Pair — the pairing lemma (proof_a5_127.md §6) and case 2,
   proved from the penalty inequality `PenLower`.
   Case 2 here closes every `y ≤ ε/2` with `8y² > F*((4a+2)² + 16)`, a threshold
   uniform in `a` (it lies below the threshold `c₁ε²` of §6 for a = 5..127).

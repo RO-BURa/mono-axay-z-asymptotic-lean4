@@ -1,5 +1,5 @@
 /-
-  Asym.Gap.Exist — `F` has a minimiser over relaxed colourings (proof_a5_127_v2.md §2.3).
+  Asym.Gap.Exist — `F` has a minimiser over relaxed colourings (proof_a5_127.md §2.3).
   1. `F` is Lipschitz in the primitives: if `∫₀ᵗ g_i` and `∫₀ᵗ g'_i` differ by at most `D` on
      `[0, 1]`, then `|F g − F g'| ≤ 8D`.
   2. Primitives of colourings are 1-Lipschitz on `[0, 1]` and vanish at `0`; that set is compact

@@ -1,5 +1,5 @@
 /-
-  Asym.Gap.Case4a — case 4a of proof_a5_127_v2.md (§8): the last zero `y` lies below `ε²`
+  Asym.Gap.Case4a — case 4a of proof_a5_127.md (§8): the last zero `y` lies below `ε²`
   and `ρ = P(ε²) ≥ ε²/3`. Two lower bounds: the top mass of `P3`, and the pairing of §6 with
   the bound `U(s) ≥ (1/a)(ar − N − 2s)` in place of `U(s) ≥ y − 2s`.
   Written with AI Assistant (2026-12-11).

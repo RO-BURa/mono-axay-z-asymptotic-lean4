@@ -1,6 +1,6 @@
 /-
   Asym.Gap.FOC — every minimiser satisfies the first-order conditions almost everywhere
-  (proof_a5_127_v2.md §2.3).
+  (proof_a5_127.md §2.3).
   `F` is a quadratic form in `(g0, g1)`; along an admissible direction `h` the minimality of `g`
   forces the linear part `L(h) ≥ 0`. Computing `L(h) = 2∫₀^ε H·k + 2∫₀^ε h0(at)P(t)` with the
   convolution symmetry and an exchange of the order of integration, and choosing `h` to push

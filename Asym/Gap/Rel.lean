@@ -1,5 +1,5 @@
 /-
-  Asym.Gap.Rel — the relaxed ±1 problem of proof_a5_127_v2.md, §1, in the units `s = ξ/a²`.
+  Asym.Gap.Rel — the relaxed ±1 problem of proof_a5_127.md, §1, in the units `s = ξ/a²`.
   Written with AI Assistant (2026-12-11).
 
   A relaxed colouring is a pair `g0, g1` of measurable functions with values in `[−1, 1]`

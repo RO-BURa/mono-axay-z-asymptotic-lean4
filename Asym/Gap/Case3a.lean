@@ -1,6 +1,6 @@
 /-
   Asym.Gap.Case3a — first-order conditions almost everywhere and the structure used in case 3
-  (proof_a5_127_v2.md §3, §7).
+  (proof_a5_127.md §3, §7).
   Written with AI Assistant (2026-12-11).
 -/
 import Asym.Gap.Inner
