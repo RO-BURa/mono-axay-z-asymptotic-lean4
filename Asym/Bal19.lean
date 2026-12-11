@@ -278,9 +278,9 @@ theorem prop_G3_crude (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 12 ≤ a)
   have ha1 : 1 ≤ a := by linarith
   have hc0 : 0 < c := by linarith
   have hk1 : 0 ≤ 1 - 1 / a := one_sub_inv_nonneg ha1
-  have hcore := bal_core3 hμ hq hρ ha (c := c) (v := 2 * c) hc hbal hY hβ hg
+  have hcore := bal_core3 hμ hq hρ ha (c := c) (v := 2 * c) (by linarith) hbal hY hβ hg
     (by have := div_le_div12 ha hc0.le; linarith) (by linarith)
-  have hH := H_bound hμ hq (by linarith) hc hc2 hbal hext
+  have hH := H_bound hμ hq (by linarith) (by linarith) hc2 hbal hext
   have hBc : 0 ≤ (c / 3) * ((1 - 1 / a) * ∫ s in (0:ℝ)..(c / 2), (1 - q s)) :=
     mul_nonneg (by positivity) (mul_nonneg hk1 (intervalIntegral.integral_nonneg (by linarith)
       (fun s _ => by linarith [hq.le_one s])))

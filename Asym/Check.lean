@@ -1,6 +1,6 @@
 import Asym.DiscMain
 import Asym.Thr6
-import Asym.Bal21
+import Asym.Bal24
 -- continuum pieces (Lemmas C, H, R, ladder, main case analysis)
 #print axioms Asym.lemmaC
 #print axioms Asym.lemmaH
@@ -153,3 +153,31 @@ import Asym.Bal21
 #check @Asym.Mmin_lower_exact_128
 #check @Asym.J_third_order_128
 #check @Asym.J_second_order_128
+-- Theorem G4 for a ≥ 64 (Lemma H₃, Lemma F₃, RR on the second half of a red block, the crude bound
+-- with absorption; H_bound now for c ≥ 1/3 and bal_core3 for c > 0)
+#print axioms Asym.lemmaH3
+#print axioms Asym.far_red_small3
+#print axioms Asym.hext_of_far3
+#print axioms Asym.RR_ge_half
+#print axioms Asym.prop_G3_crude2
+#print axioms Asym.crude_arith2
+#print axioms Asym.caseB_lt_arith3
+#print axioms Asym.caseC_arith3
+#print axioms Asym.G_core7
+#print axioms Asym.J_exact_64
+#print axioms Asym.Jmin_exact_64
+#print axioms Asym.Jmin_exact_64'
+#print axioms Asym.disc_lower_exact_64
+#print axioms Asym.Mmin_lower_exact_64
+#print axioms Asym.J_third_order_64
+#print axioms Asym.J_second_order_64
+#print axioms Asym.Mmin_lower_third_64
+#print axioms Asym.Mmin_lower_second_64
+#check @Asym.lemmaH3
+#check @Asym.H_bound
+#check @Asym.bal_core3
+#check @Asym.J_exact_64
+#check @Asym.Jmin_exact_64
+#check @Asym.Mmin_lower_exact_64
+#check @Asym.J_third_order_64
+#check @Asym.J_second_order_64

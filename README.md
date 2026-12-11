@@ -1,10 +1,10 @@
 **English** | [한국어](README.ko.md)
 
-# ax + ay = z: asymptotic theorem and exact value for a ≥ 128 — Lean 4 formalisation
+# ax + ay = z: asymptotic theorem and exact value for a ≥ 64 — Lean 4 formalisation
 
 This repository formalises in Lean 4 + Mathlib the asymptotic theorem of `mono-axay-z-family/asymptotic/PROOF_ASYMPTOTIC.md` (the English version of the proof is the paper in `mono-axay-z-family/paper/`).
 
-**Result.** The asymptotic theorem for the discrete problem itself is machine-checked **with no assumptions**, and all constants are explicit. Since 2026-12-11 the **exact value** is verified as well (Theorem G4 below): for every real a ≥ 128 the continuum minimum is J_min(a) = a/(8a³ + 4a² − 2a + 1), and M_a(n) ≥ n²/(a³(8a³ + 4a² − 2a + 1)) − 4n for every integer a ≥ 128. The first version of this proof needed a ≥ 32768; the threshold was then lowered to 128 (`Bal17`–`Bal21`). The second- and third-order terms (Theorems G and G3) are intermediate steps.
+**Result.** The asymptotic theorem for the discrete problem itself is machine-checked **with no assumptions**, and all constants are explicit. Since 2026-12-11 the **exact value** is verified as well (Theorem G4 below): for every real a ≥ 64 the continuum minimum is J_min(a) = a/(8a³ + 4a² − 2a + 1), and M_a(n) ≥ n²/(a³(8a³ + 4a² − 2a + 1)) − 4n for every integer a ≥ 64. The first version of this proof needed a ≥ 32768; the threshold was then lowered to 128 (`Bal17`–`Bal21`) and to 64 (`Bal22`–`Bal24`). The second- and third-order terms (Theorems G and G3) are intermediate steps.
 
 ## What is proved
 
@@ -33,19 +33,19 @@ theorem Asym.Mmin_limit {ε : ℝ} (hε : 0 < ε) :
 /-- D(a) = 8a³ + 4a² − 2a + 1 -/
 def Asym.Dst (a : ℝ) : ℝ := 8 * a ^ 3 + 4 * a ^ 2 - 2 * a + 1
 
-/-- Theorem G4: every real a ≥ 128 and every colouring: J ≥ a/D(a) -/
-theorem Asym.J_exact_128 (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 128 ≤ a) :
+/-- Theorem G4: every real a ≥ 64 and every colouring: J ≥ a/D(a) -/
+theorem Asym.J_exact_64 (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 64 ≤ a) :
     a / Dst a ≤ J a μ q ρ
 
 /-- the exact value of the continuum minimum -/
-theorem Asym.Jmin_exact_128 {a : ℝ} (ha : 128 ≤ a) : Jmin a = a / Dst a
+theorem Asym.Jmin_exact_64 {a : ℝ} (ha : 64 ≤ a) : Jmin a = a / Dst a
 
-/-- discrete form: integers A ≥ 128 and all n -/
-theorem Asym.Mmin_lower_exact_128 {A : ℕ} (hA : 128 ≤ A) (n : ℕ) :
+/-- discrete form: integers A ≥ 64 and all n -/
+theorem Asym.Mmin_lower_exact_64 {A : ℕ} (hA : 64 ≤ A) (n : ℕ) :
     (n:ℝ) ^ 2 / ((A:ℝ) ^ 3 * Dst A) - 4 * n ≤ Mmin A n
 ```
 
-The first version, `J_exact`, `Jmin_exact`, `Mmin_lower_exact` (Bal15–Bal16), has the hypothesis 32768 ≤ a. The size of a is used only to locate the threshold of the colouring and the balanced point. `Bal17`–`Bal21` redo that step for a ≥ 128 (`SECOND_ORDER.md` §8.8):
+The earlier versions `J_exact`, `Jmin_exact`, `Mmin_lower_exact` (Bal15–Bal16) and `J_exact_128`, `Jmin_exact_128`, `Mmin_lower_exact_128` (Bal20–Bal21) have the hypotheses 32768 ≤ a and 128 ≤ a. The size of a is used only to locate the threshold of the colouring and the balanced point. `Bal17`–`Bal21` redo that step for a ≥ 128 (`SECOND_ORDER.md` §8.8):
 
 ```lean
 /-- Lemma R₂ (free windows): if RR ≥ θω on [α/a, β/a] and RR ≥ (β − α)/a² on [2α, 2β],
@@ -59,7 +59,23 @@ theorem Asym.lemmaR2 (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 1 ≤ a) {
 
 Lemma H₂ (`lemmaH2`) weakens the hypothesis 4e ≤ m of Lemma H to 2e ≤ b; Lemma F₂ (`far_red_small2`) is the far-red lemma for a ≥ 108; `prop_G3_crude` is Proposition G″ without the condition 1/2 − c ≤ c/12. With these, `G_core6` splits at b ≥ 12, b < 7/a, 7/a ≤ b ≤ 1/2 − 10/a and the main case. Theorems G and G3 also follow for a ≥ 128 (`J_second_order_128`, `J_third_order_128`, `Mmin_lower_second_128`, `Mmin_lower_third_128`).
 
-The upper bound is `J_star_opt`: multiples red on [0, 4a³/D) ∪ [a(1 − 1/D), a] (`muT`), non-multiples red on [0, (4a³ + 2a²)/D), large sums red; then J ≤ a/D (a ≥ 2). Together with the symbolic upper bound of the main repository this gives M_a(n) = n²/(a³D(a)) + O(n) for every integer a ≥ 128.
+`Bal22`–`Bal24` lower the threshold to 64 (`SECOND_ORDER.md` §8.9). The core lemmas of Propositions G″ and (H) are restated with weaker hypotheses: `bal_core3` needs only 0 < c, and `H_bound` needs only c ≥ 1/3 (both were c ≥ 2/5; the old statements follow). Lemma H₃ keeps the two error terms of Lemma S apart:
+
+```lean
+/-- Lemma H₃: blue mass of r on [0, b] at most e₁, red mass on [b, 1] at most e₂, bonus η ≤ b − e₁;
+    m = min(b, 1/2 − b − e₂), Y_max = 1 − (2b + 2e₂ + 2η) − b/a -/
+theorem Asym.lemmaH3 (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 1 ≤ a) {b e₁ e₂ η : ℝ}
+    (hb0 : 0 < b) (hη : 0 < η) (he₂ : 0 ≤ e₂)
+    (hbl : b - Q (rd a μ q) b ≤ e₁) (hrd : Q (rd a μ q) 1 - Q (rd a μ q) b ≤ e₂)
+    (hηb : η ≤ b - e₁) (hm1 : 0 < 1 / 2 - b - e₂)
+    (hY : 0 < 1 - (2 * b + 2 * e₂ + 2 * η) - b / a) :
+    min ((min b (1 / 2 - b - e₂)) ^ 2 - 2 * (min b (1 / 2 - b - e₂)) * e₁)
+      (2 * η * (1 - (2 * b + 2 * e₂ + 2 * η) - b / a)) ≤ J a μ q ρ
+```
+
+At a balanced point c (Q(2c) = c) the blue mass below c equals the red mass of [c, 2c], so β(c) ≤ (c + 2)/a in either position of c relative to b. Lemma F₃ (`far_red_small3`, `hext_of_far3`) uses this to bound the far red mass by 9 for c ∈ [9/25, 1/2]; `RR_ge_half` counts the pairs in the second half of a block; `prop_G3_crude2` and `crude_arith2` keep the absorption terms (c/3)B(c/2) + c·g in the crude form. `G_core7` splits at b ≥ 13/2, b < 9/(2a), 9/(2a) ≤ b ≤ 1/2 − 6/a and the main case, and `Bal24` gives `Jmin_exact_64`, `Mmin_lower_exact_64` and Theorems G and G3 for a ≥ 64 (`J_second_order_64`, `J_third_order_64`, `Mmin_lower_second_64`, `Mmin_lower_third_64`).
+
+The upper bound is `J_star_opt`: multiples red on [0, 4a³/D) ∪ [a(1 − 1/D), a] (`muT`), non-multiples red on [0, (4a³ + 2a²)/D), large sums red; then J ≤ a/D (a ≥ 2). Together with the symbolic upper bound of the main repository this gives M_a(n) = n²/(a³D(a)) + O(n) for every integer a ≥ 64.
 
 **Third-order term (Theorem G3).** This is `SECOND_ORDER.md` §7 of `mono-axay-z-family/asymptotic/`. At a balanced point the red mass above c equals the blue mass below c; the blue multiples needed for the second-order term therefore force red mass above c, and its linear cost is the third-order term. The matching upper bound comes from a colouring with two thresholds (multiples red on [0, A), non-multiples red on [0, B), large sums red).
 
@@ -107,7 +123,7 @@ theorem Asym.Mmin_lower_second {A : ℕ} (hA : 32768 ≤ A) (n : ℕ) :
     (1 - 1 / (2 * (A:ℝ)) - 1 / (A:ℝ) ^ 3) * (n:ℝ) ^ 2 / (8 * (A:ℝ) ^ 6) - 4 * n ≤ Mmin A n
 ```
 
-With `Mmin_bounds` above (the upper bound n²/(8a⁶)) this gives the discrete second-order lower bound. For a ≥ 32768 it replaces the lower bound 1 − 800/a of `Mmin_bounds`. The versions for a ≥ 128 (`J_second_order_128`, `Mmin_lower_second_128`, and for the third order `J_third_order_128`, `Mmin_lower_third_128`) follow from Theorem G4.
+With `Mmin_bounds` above (the upper bound n²/(8a⁶)) this gives the discrete second-order lower bound. For a ≥ 32768 it replaces the lower bound 1 − 800/a of `Mmin_bounds`. The versions for a ≥ 64 (`J_second_order_64`, `Mmin_lower_second_64`, and for the third order `J_third_order_64`, `Mmin_lower_third_64`) follow from Theorem G4.
 
 **Second-order term in the threshold class (earlier result).** For colourings in which the non-multiples are coloured by a single threshold, the conjectured formula is verified up to its second-order term −1/(2a) (Proposition T of `mono-axay-z-family/asymptotic/SECOND_ORDER.md`, Proposition 9.2 of the paper; the matching upper bound is Proposition 9.1 of the paper).
 
@@ -214,6 +230,13 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `caseB_lt_arith2`, `caseC_arith2` | §8.8 | The arithmetic of cases B and C for a ≥ 128 |
 | `G_core6`, `J_exact_128`, `disc_lower_exact_128`, `Mmin_lower_exact_128`, `Jmin_exact_128` | §8.8 | Theorem G4 for a ≥ 128 |
 | `third_le_exact`, `J_third_order_128`, `J_second_order_128`, `Mmin_lower_third_128`, `Mmin_lower_second_128` | §8.8 | Theorems G and G3 for a ≥ 128, from Theorem G4 |
+| `lemmaH3` | §8.9 | Lemma H₃: Lemma H with separate errors e₁ (blue below b), e₂ (red above b) and bonus η: J ≥ min(m² − 2me₁, 2η·Y_max) |
+| `far_red_small3`, `hext_of_far3` | §8.9 | Lemma F₃: with β(c) ≤ (c + 2)/a and c ∈ [9/25, 1/2], the far red mass is at most 9 and BBᵉ ≥ RRᵉ on [2ac, a] (a ≥ 64) |
+| `RR_ge_half` | §8.9 | Pairs in the second half of a block: RR(ω) ≥ 2(Q(Y) − Q(ω − Y)) − (2Y − ω) for Y ≤ ω ≤ 2Y |
+| `prop_G3_crude2`, `crude_arith2` | §8.9 | Proposition G″ for c ≥ 1/3 and a large half-red deficit, keeping (c/3)B(c/2) + c·g; the loss is at most (2/a)(2w − c/3)₊ |
+| `caseB_lt_arith3`, `caseC_arith3` | §8.9 | The arithmetic of cases B and C for a ≥ 64 |
+| `G_core7`, `J_exact_64` | §8.9 | Theorem G4 for a ≥ 64 |
+| `Jmin_exact_64`, `Jmin_exact_64'`, `disc_lower_exact_64`, `Mmin_lower_exact_64`, `J_third_order_64`, `J_second_order_64`, `Mmin_lower_third_64`, `Mmin_lower_second_64` | §8.9 | J_min = a/D, the discrete form, and Theorems G and G3 for a ≥ 64 |
 
 ## Differences from the document
 
@@ -248,12 +271,12 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `Asym/Bal1.lean` | Theorem G (1): exact splitting `J_ge_split`, half square with outer pairs `E_ge_half_ext` |
 | `Asym/Bal2.lean` | Theorem G (2): `∫₀^X Q` by Fubini, the balanced identity `bal_identity`, triangle bounds, `far_red_bound` |
 | `Asym/Bal3.lean` | Theorem G (3): tiny sums `W0_bound`, `E2_bound`, `E3_bound`, the excess `phi0_excess` |
-| `Asym/Bal4.lean` | Theorem G (4): outer-pair counts `RRe_eq`, the half-red deficit `H_bound` |
+| `Asym/Bal4.lean` | Theorem G (4): outer-pair counts `RRe_eq`, the half-red deficit `H_bound` (c ≥ 1/3) |
 | `Asym/Bal5.lean` | Theorem G (5): assembly `bal_core`, Proposition G′ (`prop_G_ge`, `prop_G_lt`) |
 | `Asym/Bal6.lean` | Theorem G (6): Lemma F `far_red_small`, `hext_of_far`, the minimisation `final_arith` |
 | `Asym/Bal7.lean` | Theorem G (7): `G_core`, `J_second_order`, `Jmin_second_bounds`, `Jmin_second_order`, `disc_lower_second`, `Mmin_lower_second` |
 | `Asym/Bal8.lean` | Theorem G3 (1): bathtub `bathtub_sq`, red mass above a balanced point `red_above`, `phi3_excess` |
-| `Asym/Bal9.lean` | Theorem G3 (2): Proposition G″ (`bal_core3`, `prop_G3_ge`, `prop_G3_lt`), `final_arith3` |
+| `Asym/Bal9.lean` | Theorem G3 (2): Proposition G″ (`bal_core3` for c > 0, `prop_G3_ge`, `prop_G3_lt`), `final_arith3` |
 | `Asym/Bal10.lean` | Theorem G3 (3): `G_core3`, `J_third_order`, `disc_lower_third`, `Mmin_lower_third` |
 | `Asym/Bal11.lean` | Theorem G3 (4): the two-threshold colouring `J_two`, `J_two_opt`, `Jmin_upper_third`, `Jmin_third_bounds`, `Jmin_third_order` |
 | `Asym/Bal12.lean` | Theorem G4 (1): `W0_seg`, `red_above5`, `phi5_excess`, the triangle kernel `Kt` and `ext_tri`, `int_min_H`, `H5_bound` |
@@ -266,6 +289,9 @@ def Mmin (A n : ℕ) : ℕ := sInf {k | ∃ col : ℕ → Bool, monoTriples A n 
 | `Asym/Bal19.lean` | Theorem G4 for a ≥ 128 (3): `far_red_small2`, `caseB_lt_arith2`, `caseC_arith2`, `prop_G3_crude`, `crude_arith` |
 | `Asym/Bal20.lean` | Theorem G4 for a ≥ 128 (4): `G_core6`, `J_exact_128` |
 | `Asym/Bal21.lean` | Theorem G4 for a ≥ 128 (5): `Jmin_exact_128`, `disc_lower_exact_128`, `Mmin_lower_exact_128`; Theorems G and G3 for a ≥ 128 |
+| `Asym/Bal22.lean` | Theorem G4 for a ≥ 64 (1): Lemma H₃ `lemmaH3`, Lemma F₃ (`far_red_small3`, `hext_of_far3`), `RR_ge_half`, `prop_G3_crude2`, `crude_arith2`, `caseB_lt_arith3`, `caseC_arith3` |
+| `Asym/Bal23.lean` | Theorem G4 for a ≥ 64 (2): `G_core7`, `J_exact_64` |
+| `Asym/Bal24.lean` | Theorem G4 for a ≥ 64 (3): `Jmin_exact_64`, `disc_lower_exact_64`, `Mmin_lower_exact_64`; Theorems G and G3 for a ≥ 64 |
 | `Asym/Check.lean` | `#print axioms` |
 
 ## Build
@@ -277,7 +303,7 @@ lake env lean Asym/Check.lean
 ```
 
 - Uses Lean `v4.37.0-rc2` and Mathlib `f5b7d335` (`lean-toolchain`, `lakefile.toml`, `lake-manifest.json`).
-- A full compile on top of a cached Mathlib takes about 10 minutes (45 files, about 13100 lines).
+- A full compile on top of a cached Mathlib takes about 10 minutes (48 files, about 14300 lines).
 - Other versions may turn deprecation warnings (`if_pos`, `push_neg`, etc.) into errors, so keep the versions pinned.
 
 **AI assistance.** This formalisation was developed with substantial help from an AI assistant.

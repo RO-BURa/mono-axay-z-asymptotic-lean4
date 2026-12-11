@@ -74,8 +74,8 @@ lemma int_affine (α β u v : ℝ) :
 
 /-! ## The deficit -/
 
-/-- **(e)**: the half-red deficit for a balanced point `c ∈ [2/5, 1/2)` -/
-theorem H_bound (hμ : Col μ) (hq : Col q) (ha : 8 ≤ a) {c : ℝ} (hc1 : 2 / 5 ≤ c) (hc2 : c < 1 / 2)
+/-- **(e)**: the half-red deficit for a balanced point `c ∈ [1/3, 1/2)` -/
+theorem H_bound (hμ : Col μ) (hq : Col q) (ha : 8 ≤ a) {c : ℝ} (hc1 : 1 / 3 ≤ c) (hc2 : c < 1 / 2)
     (hbal : Q (rd a μ q) (2 * c) = c)
     (hext : ∀ ω ∈ Icc (2 * a * c) a, RRe (rd a μ q) (a / 2) ω ≤ BBe (rd a μ q) (a / 2) ω) :
     (1 - 2 / a) * (2 * (1 / 2 - c) - (1 / 2 - c) / a) ^ 2 / 2

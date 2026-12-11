@@ -393,7 +393,7 @@ theorem prop_G_lt (hμ : Col μ) (hq : Col q) (hρ : Col ρ) (ha : 12 ≤ a) {c 
   have hk1 : 0 ≤ 1 - 1 / a := one_sub_inv_nonneg ha1
   have hcore := bal_core hμ hq hρ ha (c := c) (v := 2 * c) hc hbal hY hβ hg
     (by have := div_le_div12 ha hc0.le; linarith) (by linarith)
-  have hH := H_bound hμ hq (by linarith) hc hc2 hbal hext
+  have hH := H_bound hμ hq (by linarith) (by linarith) hc2 hbal hext
   set δ := 1 / 2 - c with hδdef
   set g := (1 - 1 / a) * ∫ s in (2 * c)..(a / 2), q s with hgdef
   set Bd := (1 - 1 / a) * ∫ s in (0:ℝ)..δ, (1 - q s) with hBd
