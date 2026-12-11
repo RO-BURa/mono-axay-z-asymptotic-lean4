@@ -1,10 +1,41 @@
 **English** | [한국어](README.ko.md)
 
-# ax + ay = z: asymptotic theorem and exact value for a ≥ 64 — Lean 4 formalisation
+# ax + ay = z: M_a(n) = n²/(a³D(a)) + O(n) for every a ≥ 1 — Lean 4 formalisation
 
 This repository formalises in Lean 4 + Mathlib the asymptotic theorem of `mono-axay-z-family/asymptotic/PROOF_ASYMPTOTIC.md` (the English version of the proof is the paper in `mono-axay-z-family/paper/`).
 
 **Result.** The asymptotic theorem for the discrete problem itself is machine-checked **with no assumptions**, and all constants are explicit. Since 2026-12-11 the **exact value** is verified as well (Theorem G4 below): for every real a ≥ 64 the continuum minimum is J_min(a) = a/(8a³ + 4a² − 2a + 1), and n²/(a³D(a)) − 4n ≤ M_a(n) ≤ n²/(a³D(a)) + 7n for every integer a ≥ 64, where D(a) = 8a³ + 4a² − 2a + 1 and the upper bound holds for every integer a ≥ 2. So the conjecture M_a(n) = n²/(a³D(a)) + O(n) is verified for every a ≥ 64, in both directions. The first version of this proof needed a ≥ 32768; the threshold was then lowered to 128 (`Bal17`–`Bal21`) and to 64 (`Bal22`–`Bal24`). The second- and third-order terms (Theorems G and G3) are intermediate steps.
+
+## Version 2.3 (2026-12-12): every a ≥ 1
+
+The conjecture is now verified for **every integer a ≥ 1** in one statement (file `Asym/Gap/AllGe1.lean`):
+
+```lean
+/-- M_a(n) = n²/(a³·D(a)) + O(n) for every integer a ≥ 1, D(a) = 8a³ + 4a² − 2a + 1 -/
+theorem Asym.Mmin_asymptotic_ge1 {A : ℕ} (hA : 1 ≤ A) (n : ℕ) :
+    |(Mmin A n : ℝ) - (n:ℝ) ^ 2 / ((A:ℝ) ^ 3 * Dst A)| ≤ 7 * ((n:ℝ) + 1)
+
+/-- the same with the minimum written out: every colouring has at least, some colouring at most -/
+theorem Asym.mono_axay_z_all {A : ℕ} (hA : 1 ≤ A) (n : ℕ) :
+    (∀ col : ℕ → Bool,
+      (n:ℝ) ^ 2 / ((A:ℝ) ^ 3 * Dst A) - 7 * (n + 1) ≤ (monoTriples A n col : ℝ)) ∧
+    (∃ col : ℕ → Bool,
+      (monoTriples A n col : ℝ) ≤ (n:ℝ) ^ 2 / ((A:ℝ) ^ 3 * Dst A) + 7 * n)
+```
+
+`#print axioms` gives `[propext, Classical.choice, Quot.sound]` for both; no `sorry`, no `native_decide` in the import closure.
+
+| a | source | directory |
+|---|---|---|
+| 1 | `Asym.Mmin_lower_one` (relaxed minimiser, sign dynamics u' = sign v, v' = −sign u, 11c ≤ 1), `Asym.Mmin_upper_one` | `Asym/Gap/OneSys.lean`, `One.lean`, `OneUpper.lean` |
+| 2 | `L221.mono_2x2y_z` from `mono-2x2y-z-lean4` (its `monoTriples` equals ours by `rfl`) | `Far221/` |
+| 3, 4 | `Axay34.M3_bounds`, `Axay34.M4_bounds` (certificates checked with `decide +kernel`) | `Axay34/` |
+| 5 … 63 | `Asym.Mmin_lower_ge5_final` | `Asym/Gap/` (see `README_GAP.md`) |
+| ≥ 64 | `Asym.Mmin_lower_exact_64` | `Asym/Bal24.lean` |
+| upper, a ≥ 2 | `Asym.Mmin_upper_exact` | `Asym/DiscStar.lean` |
+
+Build: `lake build Asym.Gap.AllGe1` (the a = 4 kernel certificates take about 13–20 minutes and 6 GB each). Details are in `README_ALL.md`.
+The rest of this README describes version 1 (a ≥ 64 and a → ∞) and is unchanged.
 
 ## What is proved
 

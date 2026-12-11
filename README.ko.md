@@ -1,10 +1,41 @@
 [English](README.md) | **한국어**
 
-# ax + ay = z 점근 정리와 a ≥ 64의 정확한 값 — Lean 4 형식화
+# ax + ay = z: 모든 a ≥ 1에서 M_a(n) = n²/(a³D(a)) + O(n) — Lean 4 형식화
 
 `mono-axay-z-family/asymptotic/PROOF_ASYMPTOTIC.md`의 점근 정리를 Lean 4 + Mathlib으로 옮긴 저장소입니다(영어판 증명은 `mono-axay-z-family/paper/`의 논문).
 
 **결과.** 이산 문제 그대로의 점근 정리가 **가정 없이** 기계 검증됩니다. 상수도 모두 명시돼 있어요. 2026-12-11부터는 **정확한 값**도 검증됩니다(아래 정리 G4): 모든 실수 a ≥ 64에서 연속 모델의 최솟값이 J_min(a) = a/(8a³ + 4a² − 2a + 1)이고, 모든 정수 a ≥ 64에서 n²/(a³D(a)) − 4n ≤ M_a(n) ≤ n²/(a³D(a)) + 7n입니다(D(a) = 8a³ + 4a² − 2a + 1, 상한은 모든 정수 a ≥ 2). 그래서 a ≥ 64에서 추측 M_a(n) = n²/(a³D(a)) + O(n)이 양쪽 모두 검증됩니다. 이 증명의 처음 판은 a ≥ 32768이 필요했고, 그 뒤 문턱을 128로(`Bal17`–`Bal21`), 다시 64로 내렸습니다(`Bal22`–`Bal24`). 둘째 항과 셋째 항(정리 G, G3)은 그 중간 단계입니다.
+
+## 판 2.3 (2026-12-12): 모든 a ≥ 1
+
+이제 추측이 **모든 정수 a ≥ 1**에서 하나의 명제로 검증됩니다(파일 `Asym/Gap/AllGe1.lean`):
+
+```lean
+/-- 모든 정수 a ≥ 1에서 M_a(n) = n²/(a³·D(a)) + O(n), D(a) = 8a³ + 4a² − 2a + 1 -/
+theorem Asym.Mmin_asymptotic_ge1 {A : ℕ} (hA : 1 ≤ A) (n : ℕ) :
+    |(Mmin A n : ℝ) - (n:ℝ) ^ 2 / ((A:ℝ) ^ 3 * Dst A)| ≤ 7 * ((n:ℝ) + 1)
+
+/-- 최솟값을 풀어 쓴 형태: 모든 색칠은 적어도, 어떤 색칠은 많아야 -/
+theorem Asym.mono_axay_z_all {A : ℕ} (hA : 1 ≤ A) (n : ℕ) :
+    (∀ col : ℕ → Bool,
+      (n:ℝ) ^ 2 / ((A:ℝ) ^ 3 * Dst A) - 7 * (n + 1) ≤ (monoTriples A n col : ℝ)) ∧
+    (∃ col : ℕ → Bool,
+      (monoTriples A n col : ℝ) ≤ (n:ℝ) ^ 2 / ((A:ℝ) ^ 3 * Dst A) + 7 * n)
+```
+
+두 정리 모두 `#print axioms` 결과는 `[propext, Classical.choice, Quot.sound]`입니다. sorry가 없고, 가져오는 파일들에 `native_decide`도 없습니다.
+
+| a | 출처 | 디렉터리 |
+|---|---|---|
+| 1 | `Asym.Mmin_lower_one` (완화 최소해, 부호 동역학 u' = sign v, v' = −sign u, 11c ≤ 1), `Asym.Mmin_upper_one` | `Asym/Gap/OneSys.lean`, `One.lean`, `OneUpper.lean` |
+| 2 | `mono-2x2y-z-lean4`의 `L221.mono_2x2y_z` (개수 정의가 `rfl`로 같음) | `Far221/` |
+| 3, 4 | `Axay34.M3_bounds`, `Axay34.M4_bounds` (인증서를 `decide +kernel`로 확인) | `Axay34/` |
+| 5 … 63 | `Asym.Mmin_lower_ge5_final` | `Asym/Gap/` (`README_GAP.md` 참고) |
+| ≥ 64 | `Asym.Mmin_lower_exact_64` | `Asym/Bal24.lean` |
+| 상한, a ≥ 2 | `Asym.Mmin_upper_exact` | `Asym/DiscStar.lean` |
+
+빌드: `lake build Asym.Gap.AllGe1` (a = 4 커널 인증서는 파일당 약 13–20분, 메모리 약 6 GB). 자세한 내용은 `README_ALL.md`.
+이 README의 나머지는 판 1(a ≥ 64와 a → ∞)의 설명이며 그대로 둡니다.
 
 ## 증명된 것
 
